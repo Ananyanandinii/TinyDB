@@ -297,7 +297,7 @@ bool handle_remote_dot_command(RemoteReplState& remote, std::string_view raw_lin
         }
         return true;
     }
-    std::cerr << "Command '" << cmd << "' is not available in remote mode. Use '/connect-local <path>' to switch back.\n";
+    std::cerr << "Command '" << cmd << "' is not available in remote mode. Use '/disconnect-remote' or '/connect-local <path>' to switch back.\n";
     return true;
 }
 
@@ -517,6 +517,7 @@ void print_repl_help()
               << "  /clear (/cls)              Clear the terminal screen\n"
               << "  /connect-local <path>      Connect or switch to a local database file\n"
               << "  /connect-remote <db-name>  Connect to a remote database (requires tinydb login)\n"
+              << "  /disconnect-remote         Disconnect remote DB and return to local database\n"
               << "  /list-remote               List all databases on the remote Tdb Net web app\n"
               << "  /savedb <name>             Save temp tinydb.db as <name>.db (or rename DB)\n"
               << "  /desc <table> (/describe)  Show columns, types, constraints, and indexes\n"
@@ -1122,6 +1123,17 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
         opts.remote.in_transaction = false;
         std::cout << "Connected to remote database '" << target << "' on " << creds->url
                   << " (role=" << health.role << ").\n";
+        return true;
+    }
+    if (cmd == "/disconnect-remote") {
+        if (!opts.remote.active) {
+            std::cout << "Not connected to any remote database.\n";
+            return true;
+        }
+        const std::string prev_db = opts.remote.db_name;
+        close_remote_session(opts.remote);
+        std::cout << "Disconnected from remote database '" << prev_db
+                  << "'. Back on local database '" << db_path.string() << "'.\n";
         return true;
     }
     if (cmd == "/connect-local") {
