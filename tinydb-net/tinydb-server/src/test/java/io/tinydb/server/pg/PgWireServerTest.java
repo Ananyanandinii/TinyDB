@@ -211,6 +211,158 @@ class PgWireServerTest {
         }
     }
 
+    @Test
+    void pgCatalogAndInformationSchemaProbesWorkOverSimpleAndExtendedQuery() throws Exception {
+        Path dbPath = tempDir.resolve("catalog_demo.db");
+        try (TinyDBServer backend = TinyDBServer.open(dbPath, ServerConfig.onPort(0));
+             PgWireServer pg = new PgWireServer(backend, "127.0.0.1", 0, 16, 15_000)) {
+            backend.start();
+            pg.start();
+
+            try (Socket socket = new Socket("127.0.0.1", pg.port())) {
+                socket.setSoTimeout(10_000);
+                DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
+                DataOutputStream out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
+
+                ByteArrayOutputStream startup = new ByteArrayOutputStream();
+                writeCString(startup, "user");
+                writeCString(startup, "postgres");
+                writeCString(startup, "database");
+                writeCString(startup, "catalog_demo.db");
+                startup.write(0);
+                byte[] sb = startup.toByteArray();
+                out.writeInt(8 + sb.length);
+                out.writeInt(PgWireCodec.PROTOCOL_V3_CODE);
+                out.write(sb);
+                out.flush();
+                while (readMsg(in).tag() != 'Z') {
+                    // drain startup
+                }
+
+                // Session probes
+                sendSimpleQuery(out, "SET search_path TO public");
+                assertEquals('C', readMsg(in).tag());
+                assertEquals('Z', readMsg(in).tag());
+
+                List<String> curDb = querySingleColumnSimple(in, out, "SELECT current_database()");
+                assertEquals(List.of("catalog_demo.db"), curDb);
+
+                List<String> curSchema = querySingleColumnSimple(in, out, "SELECT current_schema()");
+                assertEquals(List.of("public"), curSchema);
+
+                List<String> ver = querySingleColumnSimple(in, out, "SHOW server_version");
+                assertTrue(ver.get(0).contains("TinyDB"));
+
+                // Create table + view
+                sendSimpleQuery(out, "CREATE TABLE users (id INT PRIMARY KEY, email VARCHAR NOT NULL)");
+                assertEquals('C', readMsg(in).tag());
+                assertEquals('Z', readMsg(in).tag());
+
+                sendSimpleQuery(out, "CREATE VIEW active_users AS SELECT id, email FROM users");
+                assertEquals('C', readMsg(in).tag());
+                assertEquals('Z', readMsg(in).tag());
+
+                // information_schema.tables (both table and view)
+                String tablesRows = queryAllRowsTextSimple(in, out,
+                        "SELECT table_name, table_type FROM information_schema.tables WHERE table_schema = 'public'");
+                assertTrue(tablesRows.contains("users"));
+                assertTrue(tablesRows.contains("BASE TABLE"));
+                assertTrue(tablesRows.contains("active_users"));
+                assertTrue(tablesRows.contains("VIEW"));
+
+                // information_schema.columns
+                String colsRows = queryAllRowsTextSimple(in, out,
+                        "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = 'users'");
+                assertTrue(colsRows.contains("id"));
+                assertTrue(colsRows.contains("bigint"));
+                assertTrue(colsRows.contains("email"));
+                assertTrue(colsRows.contains("character varying"));
+                assertTrue(colsRows.contains("NO"));
+
+                // pg_catalog.pg_namespace, pg_class, pg_attribute, pg_type
+                assertTrue(queryAllRowsTextSimple(in, out, "SELECT * FROM pg_catalog.pg_namespace").contains("public"));
+                String pgClass = queryAllRowsTextSimple(in, out, "SELECT oid, relname, relkind FROM pg_catalog.pg_class");
+                assertTrue(pgClass.contains("users"));
+                assertTrue(pgClass.contains("active_users"));
+                assertTrue(queryAllRowsTextSimple(in, out, "SELECT attname FROM pg_catalog.pg_attribute").contains("email"));
+                assertTrue(queryAllRowsTextSimple(in, out, "SELECT oid, typname FROM pg_catalog.pg_type").contains("numeric"));
+
+                // Extended query path for pg_catalog metadata (used by JDBC / DataGrip / DBeaver)
+                ByteArrayOutputStream parse = new ByteArrayOutputStream();
+                writeCString(parse, "cat_s1");
+                writeCString(parse, "SELECT oid, relname FROM pg_catalog.pg_class WHERE relkind = 'r'");
+                new DataOutputStream(parse).writeShort(0);
+                writeMsg(out, 'P', parse.toByteArray());
+
+                ByteArrayOutputStream bind = new ByteArrayOutputStream();
+                writeCString(bind, "cat_p1");
+                writeCString(bind, "cat_s1");
+                DataOutputStream bdos = new DataOutputStream(bind);
+                bdos.writeShort(0);
+                bdos.writeShort(0);
+                bdos.writeShort(0);
+                writeMsg(out, 'B', bind.toByteArray());
+
+                ByteArrayOutputStream exec = new ByteArrayOutputStream();
+                writeCString(exec, "cat_p1");
+                new DataOutputStream(exec).writeInt(0);
+                writeMsg(out, 'E', exec.toByteArray());
+
+                writeMsg(out, 'S', new byte[0]);
+
+                boolean sawRowDesc = false;
+                boolean sawUsers = false;
+                while (true) {
+                    PgMsg m = readMsg(in);
+                    if (m.tag() == 'T') sawRowDesc = true;
+                    if (m.tag() == 'D' && new String(m.body(), StandardCharsets.UTF_8).contains("users")) {
+                        sawUsers = true;
+                    }
+                    if (m.tag() == 'Z') break;
+                }
+                assertTrue(sawRowDesc);
+                assertTrue(sawUsers);
+
+                writeMsg(out, 'X', new byte[0]);
+            }
+        }
+    }
+
+    private static List<String> querySingleColumnSimple(DataInputStream in, DataOutputStream out, String sql)
+            throws IOException {
+        sendSimpleQuery(out, sql);
+        assertEquals('T', readMsg(in).tag());
+        List<String> values = new ArrayList<>();
+        while (true) {
+            PgMsg m = readMsg(in);
+            if (m.tag() == 'D') {
+                DataInputStream dis = new DataInputStream(new java.io.ByteArrayInputStream(m.body()));
+                dis.readShort(); // numCols
+                int len = dis.readInt();
+                values.add(len < 0 ? null : new String(dis.readNBytes(len), StandardCharsets.UTF_8));
+            } else if (m.tag() == 'Z') {
+                break;
+            }
+        }
+        return values;
+    }
+
+    private static String queryAllRowsTextSimple(DataInputStream in, DataOutputStream out, String sql)
+            throws IOException {
+        sendSimpleQuery(out, sql);
+        assertEquals('T', readMsg(in).tag());
+        StringBuilder sb = new StringBuilder();
+        while (true) {
+            PgMsg m = readMsg(in);
+            if (m.tag() == 'D') {
+                sb.append(new String(m.body(), StandardCharsets.UTF_8)).append('\n');
+            } else if (m.tag() == 'Z') {
+                break;
+            }
+        }
+        return sb.toString();
+    }
+
     private static void sendSimpleQuery(DataOutputStream out, String sql) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         writeCString(baos, sql);

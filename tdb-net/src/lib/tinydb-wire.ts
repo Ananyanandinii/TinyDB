@@ -241,6 +241,120 @@ export function buildPrepareStmtFrame(sql: string): Buffer {
   return encodeFrame(OpCode.PREPARE_STMT, encodeString(sql));
 }
 
+export type ExecParamValue =
+  | string
+  | number
+  | boolean
+  | null
+  | { type: WireDataType; value: string | number | boolean | null };
+
+function encodeExecParam(param: ExecParamValue): Buffer {
+  if (param === null || param === undefined) {
+    return Buffer.from([0]); // NULL
+  }
+  if (typeof param === "object" && "type" in param) {
+    const { type, value } = param;
+    if (value === null || type === "NULL") {
+      return Buffer.from([0]);
+    }
+    switch (type) {
+      case "INT64": {
+        const buf = Buffer.allocUnsafe(9);
+        buf[0] = 1;
+        buf.writeBigInt64BE(BigInt(value), 1);
+        return buf;
+      }
+      case "DOUBLE": {
+        const buf = Buffer.allocUnsafe(9);
+        buf[0] = 2;
+        buf.writeDoubleBE(Number(value), 1);
+        return buf;
+      }
+      case "VARCHAR": {
+        return Buffer.concat([Buffer.from([3]), encodeString(String(value))]);
+      }
+      case "BOOL": {
+        return Buffer.from([4, value ? 1 : 0]);
+      }
+      case "BLOB": {
+        const raw = String(value);
+        const hex = raw.startsWith("0x") || raw.startsWith("0X") ? raw.slice(2) : raw;
+        const bytes = Buffer.from(hex, "hex");
+        const lenBuf = Buffer.allocUnsafe(5);
+        lenBuf[0] = 5;
+        lenBuf.writeInt32BE(bytes.length, 1);
+        return Buffer.concat([lenBuf, bytes]);
+      }
+      case "TIMESTAMP": {
+        const buf = Buffer.allocUnsafe(9);
+        buf[0] = 6;
+        const micros =
+          typeof value === "number"
+            ? BigInt(Math.trunc(value))
+            : /^-?\d+$/.test(String(value))
+              ? BigInt(String(value))
+              : BigInt(Date.parse(String(value))) * 1000n;
+        buf.writeBigInt64BE(micros, 1);
+        return buf;
+      }
+      case "DATE": {
+        const buf = Buffer.allocUnsafe(5);
+        buf[0] = 7;
+        const days =
+          typeof value === "number"
+            ? Math.trunc(value)
+            : Math.floor(Date.parse(String(value)) / 86_400_000);
+        buf.writeInt32BE(days, 1);
+        return buf;
+      }
+      case "JSON": {
+        return Buffer.concat([Buffer.from([8]), encodeString(String(value))]);
+      }
+      case "NUMERIC": {
+        return Buffer.concat([Buffer.from([9]), encodeString(String(value))]);
+      }
+      case "UUID": {
+        const hex = String(value).replace(/-/g, "");
+        const bytes = Buffer.from(hex, "hex");
+        if (bytes.length !== 16) {
+          throw new WireProtocolError(`Invalid UUID parameter: ${String(value)}`);
+        }
+        const header = Buffer.allocUnsafe(5);
+        header[0] = 10;
+        header.writeInt32BE(16, 1);
+        return Buffer.concat([header, bytes]);
+      }
+    }
+  }
+  if (typeof param === "boolean") {
+    return Buffer.from([4, param ? 1 : 0]);
+  }
+  if (typeof param === "number") {
+    if (Number.isInteger(param) && Number.isSafeInteger(param)) {
+      const buf = Buffer.allocUnsafe(9);
+      buf[0] = 1;
+      buf.writeBigInt64BE(BigInt(param), 1);
+      return buf;
+    }
+    const buf = Buffer.allocUnsafe(9);
+    buf[0] = 2;
+    buf.writeDoubleBE(param, 1);
+    return buf;
+  }
+  return Buffer.concat([Buffer.from([3]), encodeString(String(param))]);
+}
+
+export function buildExecPreparedFrame(
+  stmtId: bigint | number,
+  params: ExecParamValue[]
+): Buffer {
+  const header = Buffer.allocUnsafe(12);
+  header.writeBigInt64BE(BigInt(stmtId), 0);
+  header.writeInt32BE(params.length, 8);
+  const encodedParams = params.map(encodeExecParam);
+  return encodeFrame(OpCode.EXEC_PREPARED, Buffer.concat([header, ...encodedParams]));
+}
+
 export function buildCloseStmtFrame(stmtId: bigint | number): Buffer {
   const buf = Buffer.allocUnsafe(8);
   buf.writeBigInt64BE(BigInt(stmtId), 0);

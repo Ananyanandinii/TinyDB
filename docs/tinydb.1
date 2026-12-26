@@ -1,6 +1,6 @@
 .\" Manpage for tinydb.
 .\" Contact or report issues at the TinyDB repository.
-.TH TINYDB 1 "2026-12-09" "TinyDB 0.1.0" "User Commands"
+.TH TINYDB 1 "2026-12-27" "TinyDB 0.1.0" "User Commands"
 .SH NAME
 tinydb \- embedded ACID relational SQL database CLI and interactive shell
 .SH SYNOPSIS
@@ -11,6 +11,29 @@ tinydb \- embedded ACID relational SQL database CLI and interactive shell
 [\fB\-\-exec\fR \fI"sql"\fR]
 [\fB\-\-version\fR]
 [\fB\-\-help\fR]
+.br
+.B tinydb login
+[\fB\-\-url\fR \fIurl\fR]
+[\fB\-\-token\fR \fIpat\fR]
+.br
+.B tinydb connect
+\fIdb-name\fR
+[\fB\-\-url\fR \fIurl\fR]
+[\fB\-\-token\fR \fIpat\fR]
+[\fB\-\-exec\fR \fI"sql"\fR]
+.br
+.B tinydb proxy
+\fIdb-name\fR
+[\fB\-\-listen\fR \fIhost:port\fR]
+[\fB\-\-url\fR \fIurl\fR]
+[\fB\-\-token\fR \fIpat\fR]
+.br
+.B tinydb serve
+\fIdb_path\fR
+[\fB\-\-host\fR \fIhost\fR]
+[\fB\-\-port\fR \fIport\fR]
+[\fB\-\-max\-connections\fR \fIn\fR]
+[\fB\-\-encryption\-key\-env\fR \fIENV\fR]
 .SH DESCRIPTION
 .B tinydb
 is a standalone, embedded, ACID-compliant relational SQL database engine
@@ -93,6 +116,12 @@ Display storage and buffer pool statistics (\fBdb_path\fR, \fBpages\fR,
 \fBbuffer_evictions\fR, \fBdisk_pages_read\fR, \fBdisk_pages_written\fR,
 and \fBactive_transaction\fR).
 .TP
+.B .ping
+Ping the remote TinyDB server (remote mode).
+.TP
+.B .dbs
+List remote databases available to the saved Personal Access Token (remote mode).
+.TP
 .BR .tdb-user " \fIuser\fR \fIpass\fR <" admin | editor | viewer >
 Create or update a global parent-tier user in \fImaster.auth\fR that
 applies across all databases (requires \fBtdb\fR privileges; does not
@@ -114,10 +143,20 @@ cleanly.
 .BR /clear ", " /cls
 Clear the terminal screen.
 .TP
-.BI /connect " path"
-Open or switch to another database file mid-session (checkpoints the
-current database first). If logged in as a database-specific user,
-prompts for the \fBtdb\fR password on the new database.
+.BI /connect-local " path"
+Open or switch to a local database file mid-session (checkpoints the
+current local database or closes an active remote session first). If
+logged in as a database-specific user, prompts for the \fBtdb\fR password
+on the new database.
+.TP
+.BI /connect-remote " db-name"
+Connect to a remote database hosted on the Tdb Net web app using the
+Personal Access Token saved by \fBtinydb login\fR. The REPL prompt
+switches to \fBtinydb [remote] (\fIdb-name\fB, \fIrole\fB) >\fR.
+.TP
+.B /list-remote
+List all databases available on the remote Tdb Net web app for the saved
+Personal Access Token.
 .TP
 .BI /savedb " name"
 Save the temporary
@@ -296,6 +335,10 @@ is omitted.
 .I <db_path>.wal
 Write-Ahead Log companion file created alongside the database file for
 durability and crash recovery.
+.TP
+.I ~/.tinydb/credentials.json
+Saved URL and Personal Access Token created by \fBtinydb login\fR
+(permissions \fB0600\fR inside a \fB0700\fR directory).
 .TP
 .I ~/.tinydb/master.auth
 Credentials file for the global parent superuser \fBtdb\fR (permissions

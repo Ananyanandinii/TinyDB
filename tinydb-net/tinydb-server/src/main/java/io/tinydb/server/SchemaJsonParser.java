@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * Minimal zero-dependency JSON parser for the schema payload emitted by {@code tinydb_schema_json}.
  */
-final class SchemaJsonParser {
+public final class SchemaJsonParser {
 
     private final String src;
     private int pos;
@@ -21,7 +21,7 @@ final class SchemaJsonParser {
         this.src = src == null ? "{}" : src;
     }
 
-    static ProtocolMessage.SchemaInfoResponse parse(
+    public static ProtocolMessage.SchemaInfoResponse parse(
             String json, String activePath, boolean isTemporary, long sizeBytes) {
         try {
             Object rootObj = new SchemaJsonParser(json).parseValue();

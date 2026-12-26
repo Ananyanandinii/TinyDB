@@ -89,7 +89,11 @@ set_target_properties(tinydb_shared PROPERTIES OUTPUT_NAME "tinydb")
 tinydb_enable_warnings(tinydb_shared)
 tinydb_enable_sanitizers(tinydb_shared)
 
-add_executable(tinydb main.cpp)
+add_executable(tinydb
+    main.cpp
+    src/cli/pg_proxy.cpp
+    src/cli/remote_client.cpp
+)
 target_link_libraries(tinydb PRIVATE tinydb_core)
 tinydb_enable_warnings(tinydb)
 tinydb_enable_sanitizers(tinydb)

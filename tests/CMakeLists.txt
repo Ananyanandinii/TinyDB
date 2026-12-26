@@ -9,10 +9,13 @@ add_executable(tinydb_unit_tests
     unit/executor_test.cpp
     unit/optimizer_test.cpp
     unit/parser_test.cpp
+    unit/remote_cli_test.cpp
     unit/serialization_test.cpp
     unit/slotted_page_test.cpp
     unit/version_test.cpp
     unit/wal_txn_test.cpp
+    ${CMAKE_SOURCE_DIR}/src/cli/pg_proxy.cpp
+    ${CMAKE_SOURCE_DIR}/src/cli/remote_client.cpp
 )
 
 target_link_libraries(tinydb_unit_tests

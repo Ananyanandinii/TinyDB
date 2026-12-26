@@ -249,7 +249,7 @@ TEST(AuthIntegration, CliFirstTimeSetupAndUserCommandsEndToEnd)
         fout << "/switch-user tdb master123\n";
         fout << "/create-user ghost gpass viewer {missing_tbl}\n";
         fout << "/switch-user daksh2 daksh_new\n";
-        fout << "/connect " << (env.root() / "other.db").string() << "\n";
+        fout << "/connect-local " << (env.root() / "other.db").string() << "\n";
         fout << "tdb\n";
         fout << "master123\n";
         fout << "/whoami\n";
@@ -388,7 +388,7 @@ TEST(AuthIntegration, ParentTdbUserAppliesAcrossAllDatabases)
         fout << "/switch-user dbadmin dapass\n";
         fout << ".tdb-user hacker hpass admin\n";
         fout << ".tdb-switch gview gv123\n";
-        fout << "/connect " << db2.string() << "\n";
+        fout << "/connect-local " << db2.string() << "\n";
         fout << "SELECT * FROM orders;\n";
         fout << ".exit\n";
     }

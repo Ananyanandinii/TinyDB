@@ -166,6 +166,63 @@ public final class TinyDBServer implements AutoCloseable {
         }
     }
 
+    private final ConcurrentHashMap<TinyDBSession, Path> pgSessionPaths = new ConcurrentHashMap<>();
+
+    public record PgSessionHandle(TinyDBSession session, String databaseName, Path dbPath) {
+    }
+
+    public PgSessionHandle openPgSession(String requestedDatabase) {
+        Path targetPath = this.defaultDbPath;
+        if (requestedDatabase != null && !requestedDatabase.isBlank()) {
+            String trimmed = requestedDatabase.trim();
+            Path baseDir = (this.defaultDbPath != null) ? this.defaultDbPath.getParent() : null;
+            if (baseDir != null) {
+                Path candidate = baseDir.resolve(trimmed).toAbsolutePath().normalize();
+                if (!candidate.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".db")) {
+                    Path withExt = baseDir.resolve(trimmed + ".db").toAbsolutePath().normalize();
+                    if (Files.isRegularFile(withExt) || engines.containsKey(withExt)) {
+                        candidate = withExt;
+                    }
+                }
+                if (candidate.startsWith(baseDir)
+                        && (engines.containsKey(candidate) || Files.isRegularFile(candidate))) {
+                    targetPath = candidate;
+                }
+            }
+        }
+        if (targetPath == null) {
+            return null;
+        }
+        final Path finalTarget = targetPath;
+        ManagedEngine managed = engines.compute(finalTarget, (k, existing) -> {
+            if (existing != null && !existing.engine.isClosed()) {
+                return existing;
+            }
+            if (!Files.isRegularFile(k)) {
+                return existing;
+            }
+            try {
+                TinyDBEngine opened = openEngine(k);
+                return new ManagedEngine(k, false, opened, safeLastModifiedMillis(k));
+            } catch (RuntimeException ignored) {
+                return existing;
+            }
+        });
+        if (managed == null || managed.engine.isClosed()) {
+            targetPath = this.defaultDbPath;
+            managed = (targetPath != null) ? engines.get(targetPath) : null;
+        }
+        if (managed == null || managed.engine.isClosed()) {
+            return null;
+        }
+        TinyDBSession session = managed.engine.openSession();
+        managed.sessions.add(session);
+        managed.lastUsedMs = System.currentTimeMillis();
+        pgSessionPaths.put(session, targetPath);
+        String dbName = targetPath.getFileName() != null ? targetPath.getFileName().toString() : "default";
+        return new PgSessionHandle(session, dbName, targetPath);
+    }
+
     public TinyDBSession openDefaultSession() {
         Path path = this.defaultDbPath;
         ManagedEngine managed = (path != null) ? engines.get(path) : null;
@@ -182,7 +239,10 @@ public final class TinyDBServer implements AutoCloseable {
         if (session == null) {
             return;
         }
-        Path path = this.defaultDbPath;
+        Path path = pgSessionPaths.remove(session);
+        if (path == null) {
+            path = this.defaultDbPath;
+        }
         ManagedEngine managed = (path != null) ? engines.get(path) : null;
         if (managed != null) {
             managed.sessions.remove(session);
@@ -191,6 +251,19 @@ public final class TinyDBServer implements AutoCloseable {
             session.close();
         } catch (RuntimeException ignored) {
             // Best-effort close.
+        }
+    }
+
+    public String schemaJsonForPgSession(TinyDBSession session) {
+        Path path = pgSessionPaths.getOrDefault(session, this.defaultDbPath);
+        ManagedEngine managed = (path != null) ? engines.get(path) : null;
+        if (managed == null || managed.engine.isClosed()) {
+            return "{}";
+        }
+        try {
+            return managed.engine.schemaJson();
+        } catch (RuntimeException e) {
+            return "{}";
         }
     }
 

@@ -146,11 +146,11 @@ export function openTcpSocket(target: ServerTarget, timeoutMs = CONNECT_TIMEOUT_
   });
 }
 
-export function sendFrameOnSocket(
+export function sendRawFrameOnSocket(
   socket: net.Socket,
   frame: Buffer,
   timeoutMs = REQUEST_TIMEOUT_MS
-): Promise<{ response: WireResponse; wireBytes: number }> {
+): Promise<{ opCode: number; payload: Buffer; wireBytes: number }> {
   return new Promise((resolve, reject) => {
     if (socket.destroyed || !socket.writable) {
       reject(new Error("TCP socket is closed"));
@@ -219,14 +219,9 @@ export function sendFrameOnSocket(
       if (expectedPayloadLen >= 0 && totalLen >= WIRE_HEADER_SIZE + expectedPayloadLen) {
         const merged = Buffer.concat(chunks, totalLen);
         const payload = merged.subarray(WIRE_HEADER_SIZE, WIRE_HEADER_SIZE + expectedPayloadLen);
-        try {
-          const response = decodeResponseFrame(respOpCode, payload);
-          settled = true;
-          cleanup();
-          resolve({ response, wireBytes: WIRE_HEADER_SIZE + expectedPayloadLen });
-        } catch (err) {
-          fail(err instanceof Error ? err : new Error(String(err)));
-        }
+        settled = true;
+        cleanup();
+        resolve({ opCode: respOpCode, payload, wireBytes: WIRE_HEADER_SIZE + expectedPayloadLen });
       }
     };
 
@@ -240,6 +235,16 @@ export function sendFrameOnSocket(
       }
     });
   });
+}
+
+export async function sendFrameOnSocket(
+  socket: net.Socket,
+  frame: Buffer,
+  timeoutMs = REQUEST_TIMEOUT_MS
+): Promise<{ response: WireResponse; wireBytes: number }> {
+  const raw = await sendRawFrameOnSocket(socket, frame, timeoutMs);
+  const response = decodeResponseFrame(raw.opCode, raw.payload);
+  return { response, wireBytes: raw.wireBytes };
 }
 
 export async function runOneShot(

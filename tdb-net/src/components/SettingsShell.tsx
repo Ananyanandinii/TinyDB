@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Database, Settings, Users } from "lucide-react";
+import { ArrowLeft, Database, KeyRound, Settings, Users } from "lucide-react";
 import { TinyDBLogo } from "./TinyDBLogo";
 import { UserMenu } from "./UserMenu";
 import {
@@ -30,6 +30,7 @@ interface SettingsShellProps {
 const NAV_ITEMS = [
   { href: "/settings/users", label: "Manage User", icon: Users },
   { href: "/settings/databases", label: "Manage Databases", icon: Database },
+  { href: "/settings/tokens", label: "API Tokens", icon: KeyRound },
   { href: "/settings/general", label: "General Settings", icon: Settings },
 ];
 

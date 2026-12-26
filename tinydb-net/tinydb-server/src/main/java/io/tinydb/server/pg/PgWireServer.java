@@ -115,10 +115,12 @@ public final class PgWireServer implements AutoCloseable {
         }
     }
 
-    private record NamedStmt(long stmtId, int paramCount, int[] paramOids, String sql) {
+    private record NamedStmt(long stmtId, int paramCount, int[] paramOids, String sql,
+                             PgCatalogEmulator.CatalogResult virtualResult) {
     }
 
-    private record Portal(long stmtId, List<CellValue> params, String sql) {
+    private record Portal(long stmtId, List<CellValue> params, String sql,
+                          PgCatalogEmulator.CatalogResult virtualResult) {
     }
 
     private void handleClient(Socket socket) {
@@ -136,12 +138,16 @@ public final class PgWireServer implements AutoCloseable {
                 return;
             }
 
-            session = backend.openDefaultSession();
-            if (session == null) {
+            String requestedDb = startupParams.getOrDefault("database", "");
+            TinyDBServer.PgSessionHandle handle = backend.openPgSession(requestedDb);
+            if (handle == null) {
                 PgWireCodec.writeErrorResponse(out, ErrorCodes.IO_ERROR, "No active database engine");
                 out.flush();
                 return;
             }
+            session = handle.session();
+            final String activeDbName = handle.databaseName();
+            final TinyDBSession activeSession = session;
 
             String user = startupParams.getOrDefault("user", "");
             if (backend.isAuthRequired(socket)) {
@@ -205,10 +211,10 @@ public final class PgWireServer implements AutoCloseable {
                 switch (tag) {
                     case 'Q' -> {
                         inExtendedError = false;
-                        handleSimpleQuery(session, out, body);
+                        handleSimpleQuery(activeSession, activeDbName, out, body);
                     }
                     case 'P' -> {
-                        if (!handleParse(session, out, body, namedStmts)) {
+                        if (!handleParse(activeSession, activeDbName, out, body, namedStmts)) {
                             inExtendedError = true;
                         }
                     }
@@ -223,18 +229,18 @@ public final class PgWireServer implements AutoCloseable {
                         }
                     }
                     case 'E' -> {
-                        if (!handleExecute(session, out, body, portals)) {
+                        if (!handleExecute(activeSession, out, body, portals)) {
                             inExtendedError = true;
                         }
                     }
                     case 'C' -> {
-                        if (!handleClose(session, out, body, namedStmts, portals)) {
+                        if (!handleClose(activeSession, out, body, namedStmts, portals)) {
                             inExtendedError = true;
                         }
                     }
                     case 'S' -> {
                         inExtendedError = false;
-                        PgWireCodec.writeReadyForQuery(out, txnStatus(session));
+                        PgWireCodec.writeReadyForQuery(out, txnStatus(activeSession));
                     }
                     case 'H' -> out.flush();
                     default -> {
@@ -282,7 +288,8 @@ public final class PgWireServer implements AutoCloseable {
         }
     }
 
-    private void handleSimpleQuery(TinyDBSession session, OutputStream out, byte[] body) throws IOException {
+    private void handleSimpleQuery(TinyDBSession session, String dbName, OutputStream out, byte[] body)
+            throws IOException {
         String sql = PgWireCodec.readCString(body, new int[]{0}).trim();
         if (sql.isEmpty()) {
             PgWireCodec.writeEmptyQueryResponse(out);
@@ -290,23 +297,10 @@ public final class PgWireServer implements AutoCloseable {
             return;
         }
 
-        // Graceful compatibility for psql / driver startup probes.
-        String upper = sql.toUpperCase(Locale.ROOT);
-        if (upper.startsWith("SET CLIENT_ENCODING")
-                || upper.startsWith("SET EXTRA_FLOAT_DIGITS")
-                || upper.startsWith("SET APPLICATION_NAME")
-                || upper.startsWith("SET DATESTYLE")
-                || upper.startsWith("SET TIME ZONE")) {
-            PgWireCodec.writeCommandComplete(out, "SET");
-            PgWireCodec.writeReadyForQuery(out, txnStatus(session));
-            return;
-        }
-        if (upper.equals("SELECT VERSION()") || upper.equals("SELECT VERSION();")) {
-            List<String> cols = List.of("version");
-            List<List<CellValue>> rows = List.of(List.of(new CellValue.StringVal("PostgreSQL 15.0 (TinyDB 0.1.0)")));
-            PgWireCodec.writeRowDescription(out, cols, rows);
-            PgWireCodec.writeDataRow(out, rows.get(0));
-            PgWireCodec.writeCommandComplete(out, "SELECT 1");
+        PgCatalogEmulator.CatalogResult emulated =
+                PgCatalogEmulator.tryHandle(sql, dbName, () -> backend.schemaJsonForPgSession(session));
+        if (emulated != null) {
+            emitCatalogResult(out, emulated);
             PgWireCodec.writeReadyForQuery(out, txnStatus(session));
             return;
         }
@@ -322,7 +316,7 @@ public final class PgWireServer implements AutoCloseable {
         PgWireCodec.writeReadyForQuery(out, txnStatus(session));
     }
 
-    private boolean handleParse(TinyDBSession session, OutputStream out, byte[] body,
+    private boolean handleParse(TinyDBSession session, String dbName, OutputStream out, byte[] body,
                                 Map<String, NamedStmt> namedStmts) throws IOException {
         try {
             int[] offset = {0};
@@ -334,15 +328,22 @@ public final class PgWireServer implements AutoCloseable {
                 oids[i] = PgWireCodec.readInt32(body, offset);
             }
             NamedStmt old = namedStmts.remove(stmtName);
-            if (old != null) {
+            if (old != null && old.stmtId() >= 0) {
                 try {
                     session.closePrepared(old.stmtId());
                 } catch (RuntimeException ignored) {
                     // Best-effort cleanup.
                 }
             }
+            PgCatalogEmulator.CatalogResult emulated =
+                    PgCatalogEmulator.tryHandle(sql, dbName, () -> backend.schemaJsonForPgSession(session));
+            if (emulated != null) {
+                namedStmts.put(stmtName, new NamedStmt(-1L, numTypes, oids, sql, emulated));
+                PgWireCodec.writeParseComplete(out);
+                return true;
+            }
             TinyDBSession.PreparedStatementInfo info = session.prepare(sql);
-            namedStmts.put(stmtName, new NamedStmt(info.stmtId(), info.paramCount(), oids, sql));
+            namedStmts.put(stmtName, new NamedStmt(info.stmtId(), info.paramCount(), oids, sql, null));
             PgWireCodec.writeParseComplete(out);
             return true;
         } catch (TinyDBNativeException e) {
@@ -387,7 +388,7 @@ public final class PgWireServer implements AutoCloseable {
                 }
             }
             // Skip result format codes (we reply in text format = 0).
-            portals.put(portalName, new Portal(stmt.stmtId(), params, stmt.sql()));
+            portals.put(portalName, new Portal(stmt.stmtId(), params, stmt.sql(), stmt.virtualResult()));
             PgWireCodec.writeBindComplete(out);
             return true;
         } catch (RuntimeException e) {
@@ -415,15 +416,24 @@ public final class PgWireServer implements AutoCloseable {
                 oids[i] = i < stmt.paramOids().length ? stmt.paramOids()[i] : PgTypeOid.TEXT;
             }
             PgWireCodec.writeParameterDescription(out, oids);
-            PgWireCodec.writeNoData(out);
+            if (stmt.virtualResult() != null && !stmt.virtualResult().isCommandOnly()) {
+                PgWireCodec.writeRowDescription(out, stmt.virtualResult().columns(), stmt.virtualResult().rows());
+            } else {
+                PgWireCodec.writeNoData(out);
+            }
             return true;
         }
         if (kind == 'P') {
-            if (!portals.containsKey(name)) {
+            Portal portal = portals.get(name);
+            if (portal == null) {
                 PgWireCodec.writeErrorResponse(out, "34000", "Portal does not exist: " + name);
                 return false;
             }
-            PgWireCodec.writeNoData(out);
+            if (portal.virtualResult() != null && !portal.virtualResult().isCommandOnly()) {
+                PgWireCodec.writeRowDescription(out, portal.virtualResult().columns(), portal.virtualResult().rows());
+            } else {
+                PgWireCodec.writeNoData(out);
+            }
             return true;
         }
         PgWireCodec.writeErrorResponse(out, "08P01", "Unknown Describe target: " + (char) kind);
@@ -440,6 +450,10 @@ public final class PgWireServer implements AutoCloseable {
                 PgWireCodec.writeErrorResponse(out, "34000", "Portal does not exist: " + portalName);
                 return false;
             }
+            if (portal.virtualResult() != null) {
+                emitCatalogResult(out, portal.virtualResult());
+                return true;
+            }
             QueryResponse qr = session.executePrepared(portal.stmtId(), portal.params());
             emitQueryResponse(out, portal.sql(), qr);
             return true;
@@ -450,6 +464,19 @@ public final class PgWireServer implements AutoCloseable {
             PgWireCodec.writeErrorResponse(out, ErrorCodes.IO_ERROR, e.getMessage());
             return false;
         }
+    }
+
+    private static void emitCatalogResult(OutputStream out, PgCatalogEmulator.CatalogResult res)
+            throws IOException {
+        if (res.isCommandOnly()) {
+            PgWireCodec.writeCommandComplete(out, res.commandTag());
+            return;
+        }
+        PgWireCodec.writeRowDescription(out, res.columns(), res.rows());
+        for (List<CellValue> row : res.rows()) {
+            PgWireCodec.writeDataRow(out, row);
+        }
+        PgWireCodec.writeCommandComplete(out, res.commandTag());
     }
 
     private boolean handleClose(TinyDBSession session, OutputStream out, byte[] body,
@@ -463,7 +490,7 @@ public final class PgWireServer implements AutoCloseable {
         String name = PgWireCodec.readCString(body, new int[]{1});
         if (kind == 'S') {
             NamedStmt removed = namedStmts.remove(name);
-            if (removed != null) {
+            if (removed != null && removed.stmtId() >= 0) {
                 try {
                     session.closePrepared(removed.stmtId());
                 } catch (RuntimeException ignored) {
