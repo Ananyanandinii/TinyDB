@@ -1,0 +1,13 @@
+LICENSE
+README.md
+pyproject.toml
+src/tdb_client/__init__.py
+src/tdb_client/connection.py
+src/tdb_client/cursor.py
+src/tdb_client/errors.py
+src/tdb_client/types.py
+src/tdb_client.egg-info/PKG-INFO
+src/tdb_client.egg-info/SOURCES.txt
+src/tdb_client.egg-info/dependency_links.txt
+src/tdb_client.egg-info/top_level.txt
+tests/test_client.py

@@ -4,25 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tdb-client"
-version = "0.1.0"
+version = "1.0.0"
 description = "Zero-dependency PEP 249 (DB-API 2.0) Python client for remote TDB databases."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "Vlyxir" }]
+keywords = ["tdb", "database", "sql", "db-api", "pep249", "client", "driver"]
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Database",
+    "Topic :: Database :: Front-Ends",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
 [project.urls]
 Homepage = "https://tdb-studio.web.app"
 Repository = "https://github.com/Vlyxir/TinyDB"
+Issues = "https://github.com/Vlyxir/TinyDB/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
