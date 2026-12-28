@@ -1,14 +1,14 @@
-#include "tinydb/database.hpp"
+#include "tdb/database.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <memory>
 
-#include "tinydb/common/crypto.hpp"
-#include "tinydb/query/parser.hpp"
+#include "tdb/common/crypto.hpp"
+#include "tdb/query/parser.hpp"
 
-namespace tinydb {
+namespace tdb {
 
 Session::~Session()
 {
@@ -343,7 +343,7 @@ Result<std::unique_ptr<Database>> Database::open(const std::filesystem::path& db
     db->query_engine_ = std::make_unique<query::QueryEngine>(
         db->buffer_pool_.get(), db->catalog_.get(), db->txn_manager_.get(),
         db->stats_catalog_.get(), cfg.work_mem_bytes, temp_dir);
-    // Load persisted __tinydb_stats into memory (read-only safe; ignores missing table).
+    // Load persisted __tdb_stats into memory (read-only safe; ignores missing table).
     (void)db->query_engine_->load_stats_from_storage();
 
     return db;
@@ -403,14 +403,14 @@ Result<QueryResult> Database::vacuum_full_locked(Session& session,
         return std::unexpected(cp.error());
     }
 
-    // Snapshot all tables (including __tinydb_users and __tinydb_stats) and their live visible rows.
+    // Snapshot all tables (including __tdb_users and __tdb_stats) and their live visible rows.
     struct TableDump {
         query::TableInfo schema;
         std::vector<Tuple> rows;
     };
     std::vector<TableDump> dumps;
     std::vector<std::string> table_names = catalog_->list_tables();
-    for (std::string_view internal_name : {auth::kUsersTableName, std::string_view{"__tinydb_stats"}}) {
+    for (std::string_view internal_name : {auth::kUsersTableName, auth::kStatsTableName}) {
         if (catalog_->get_table(internal_name) != nullptr) {
             table_names.emplace_back(internal_name);
         }
@@ -1593,4 +1593,4 @@ Result<std::vector<UserSummary>> Database::list_users(const Session& actor) cons
     return users;
 }
 
-} // namespace tinydb
+} // namespace tdb

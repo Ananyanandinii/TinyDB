@@ -1,4 +1,4 @@
-#include "tinydb/storage/disk_manager.hpp"
+#include "tdb/storage/disk_manager.hpp"
 
 #include <array>
 #include <cerrno>
@@ -18,7 +18,7 @@
 #include <unistd.h>
 #endif
 
-namespace tinydb::storage {
+namespace tdb::storage {
 
 namespace {
 
@@ -251,6 +251,7 @@ constexpr std::size_t kEncPageSlotSize =
     crypto::kGcmNonceSize + PAGE_SIZE + crypto::kGcmTagSize + 4; // 4128
 constexpr std::size_t kEncWalFrameOverhead =
     4 + 4 + crypto::kGcmNonceSize + crypto::kGcmTagSize; // 36
+// Immutable 16-byte on-disk format verification plaintext for encrypted .db headers.
 constexpr std::string_view kKeyCheckPlaintext = "TINYDB_KEY_CHECK";
 
 void write_u16_le(uint8_t* p, uint16_t v) noexcept
@@ -1028,4 +1029,4 @@ uint64_t DiskManager::wal_size() const noexcept
     return wal_size_;
 }
 
-} // namespace tinydb::storage
+} // namespace tdb::storage

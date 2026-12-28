@@ -10,7 +10,7 @@ tdb-net/out
 **/.env
 **/.env.*
 !**/.env.example
-tinydb-net/target
-tinydb-net/*/target
+tdb-java/target
+tdb-java/*/target
 *.log
 .firebase

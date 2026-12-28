@@ -3,11 +3,11 @@
 #include <memory>
 #include <vector>
 
-#include "tinydb/query/optimizer.hpp"
-#include "tinydb/query/parser.hpp"
-#include "tinydb/query/statistics.hpp"
+#include "tdb/query/optimizer.hpp"
+#include "tdb/query/parser.hpp"
+#include "tdb/query/statistics.hpp"
 
-namespace tinydb::query {
+namespace tdb::query {
 
 namespace {
 
@@ -195,4 +195,4 @@ TEST(OptimizerTest, HistogramJsonRoundTrip)
     EXPECT_EQ(std::get<int64_t>(decoded[2]), 50);
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

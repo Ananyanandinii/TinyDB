@@ -4,7 +4,7 @@ import {
   upsertCloudAccountUser,
 } from "@/lib/device-auth";
 import { verifyGoogleSessionFromRequest } from "@/lib/firebase-admin";
-import { buildParentUserCreateFrame } from "@/lib/tinydb-wire";
+import { buildParentUserCreateFrame } from "@/lib/tdb-wire";
 import { getSession, resolveServerTarget, sendOnSession } from "@/lib/session-pool";
 
 export const runtime = "nodejs";
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
           { status: 401 }
         );
       }
-      const activeSession = getSession(req.headers.get("x-tinydb-session")?.trim());
+      const activeSession = getSession(req.headers.get("x-tdb-session")?.trim());
       if (
         activeSession &&
         activeSession.role !== "parent_superuser" &&

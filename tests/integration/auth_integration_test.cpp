@@ -6,9 +6,9 @@
 #include <sstream>
 #include <string>
 
-#include "tinydb/database.hpp"
+#include "tdb/database.hpp"
 
-namespace tinydb {
+namespace tdb {
 namespace {
 
 class ScopedAuthAndDbDir {
@@ -21,12 +21,12 @@ public:
         std::error_code ec;
         std::filesystem::remove_all(root_, ec);
         std::filesystem::create_directories(root_);
-        ::setenv("TINYDB_AUTH_DIR", auth_dir_.c_str(), 1);
+        ::setenv("TDB_AUTH_DIR", auth_dir_.c_str(), 1);
     }
 
     ~ScopedAuthAndDbDir()
     {
-        ::unsetenv("TINYDB_AUTH_DIR");
+        ::unsetenv("TDB_AUTH_DIR");
         std::error_code ec;
         std::filesystem::remove_all(root_, ec);
     }
@@ -43,7 +43,7 @@ private:
 
 TEST(AuthIntegration, RolesTableScopingAndSystemTableProtection)
 {
-    ScopedAuthAndDbDir env("tinydb_auth_roles_test");
+    ScopedAuthAndDbDir env("tdb_auth_roles_test");
     ASSERT_TRUE(auth::create_master_user("tdbpass").has_value());
 
     auto db_res = Database::open(env.db_path());
@@ -175,7 +175,7 @@ TEST(AuthIntegration, RolesTableScopingAndSystemTableProtection)
 
 TEST(AuthIntegration, UsersPersistAcrossReopenAndCrashRecovery)
 {
-    ScopedAuthAndDbDir env("tinydb_auth_persist_test");
+    ScopedAuthAndDbDir env("tdb_auth_persist_test");
     ASSERT_TRUE(auth::create_master_user("tdbpass").has_value());
 
     {
@@ -192,7 +192,7 @@ TEST(AuthIntegration, UsersPersistAcrossReopenAndCrashRecovery)
         db->simulate_crash();
     }
 
-    // Reopen and verify WAL recovery restored __tinydb_users and user account
+    // Reopen and verify WAL recovery restored __tdb_users and user account
     {
         auto db_res = Database::open(env.db_path());
         ASSERT_TRUE(db_res.has_value()) << db_res.error().message;
@@ -212,11 +212,11 @@ TEST(AuthIntegration, UsersPersistAcrossReopenAndCrashRecovery)
     }
 }
 
-#if defined(TINYDB_CLI_PATH) && !defined(_WIN32)
+#if defined(TDB_CLI_PATH) && !defined(_WIN32)
 TEST(AuthIntegration, CliFirstTimeSetupAndUserCommandsEndToEnd)
 {
-    ScopedAuthAndDbDir env("tinydb_auth_cli_test");
-    const std::filesystem::path cli(TINYDB_CLI_PATH);
+    ScopedAuthAndDbDir env("tdb_auth_cli_test");
+    const std::filesystem::path cli(TDB_CLI_PATH);
     ASSERT_TRUE(std::filesystem::exists(cli));
 
     const std::filesystem::path script_in = env.root() / "setup_and_commands.txt";
@@ -268,11 +268,11 @@ TEST(AuthIntegration, CliFirstTimeSetupAndUserCommandsEndToEnd)
     const std::string output = buf.str();
 
     EXPECT_NE(output.find("set a password for tdb:"), std::string::npos);
-    EXPECT_NE(output.find("tinydb > password set"), std::string::npos);
-    EXPECT_NE(output.find("tinydb (test, tdb@tdb) >"), std::string::npos);
+    EXPECT_NE(output.find("tdb > password set"), std::string::npos);
+    EXPECT_NE(output.find("tdb (test, tdb@tdb) >"), std::string::npos);
     EXPECT_NE(output.find("User 'daksh' saved with role viewer on {t1}."), std::string::npos);
     EXPECT_NE(output.find("Switched to user 'daksh' (viewer)."), std::string::npos);
-    EXPECT_NE(output.find("tinydb (test, daksh) >"), std::string::npos);
+    EXPECT_NE(output.find("tdb (test, daksh) >"), std::string::npos);
     EXPECT_NE(output.find("Error [PermissionDenied]: Listing users requires admin privileges"),
               std::string::npos);
     EXPECT_NE(output.find("Error [PermissionDenied]: User management requires admin privileges"),
@@ -282,9 +282,9 @@ TEST(AuthIntegration, CliFirstTimeSetupAndUserCommandsEndToEnd)
     EXPECT_NE(output.find("Updated password for user 'daksh'."), std::string::npos);
     EXPECT_NE(output.find("Updated username for user 'daksh'."), std::string::npos);
     EXPECT_NE(output.find("Switched to user 'daksh2' (editor)."), std::string::npos);
-    EXPECT_NE(output.find("tinydb (test, daksh2) >"), std::string::npos);
+    EXPECT_NE(output.find("tdb (test, daksh2) >"), std::string::npos);
     EXPECT_NE(output.find("Table does not exist: missing_tbl"), std::string::npos);
-    EXPECT_NE(output.find("tinydb (other, tdb@tdb) >"), std::string::npos);
+    EXPECT_NE(output.find("tdb (other, tdb@tdb) >"), std::string::npos);
     EXPECT_NE(output.find("daksh"), std::string::npos);
     EXPECT_NE(output.find("parent_superuser"), std::string::npos);
     EXPECT_TRUE(auth::master_user_exists());
@@ -323,11 +323,11 @@ TEST(AuthIntegration, CliFirstTimeSetupAndUserCommandsEndToEnd)
 
 TEST(AuthIntegration, SaveDbCommandSavesTempAndPromptsRenameForOtherDb)
 {
-    ScopedAuthAndDbDir env("tinydb_savedb_cli_test");
-    const std::filesystem::path cli(TINYDB_CLI_PATH);
+    ScopedAuthAndDbDir env("tdb_savedb_cli_test");
+    const std::filesystem::path cli(TDB_CLI_PATH);
     ASSERT_TRUE(std::filesystem::exists(cli));
 
-    const std::filesystem::path temp_db = env.root() / "tinydb.db";
+    const std::filesystem::path temp_db = env.root() / "tdb.db";
     const std::filesystem::path saved_db = env.root() / "mywork.db";
     const std::filesystem::path renamed_db = env.root() / "finalwork.db";
     const std::filesystem::path script_in = env.root() / "savedb_script.txt";
@@ -356,10 +356,10 @@ TEST(AuthIntegration, SaveDbCommandSavesTempAndPromptsRenameForOtherDb)
     const std::string output = buf.str();
 
     EXPECT_NE(output.find("Saved database as '"), std::string::npos);
-    EXPECT_NE(output.find("tinydb (mywork, tdb@tdb) >"), std::string::npos);
+    EXPECT_NE(output.find("tdb (mywork, tdb@tdb) >"), std::string::npos);
     EXPECT_NE(output.find("rename (y/n): Cancelled."), std::string::npos);
     EXPECT_NE(output.find("Renamed database to '"), std::string::npos);
-    EXPECT_NE(output.find("tinydb (finalwork, tdb@tdb) >"), std::string::npos);
+    EXPECT_NE(output.find("tdb (finalwork, tdb@tdb) >"), std::string::npos);
     EXPECT_NE(output.find("hello"), std::string::npos);
     EXPECT_FALSE(std::filesystem::exists(temp_db));
     EXPECT_FALSE(std::filesystem::exists(saved_db));
@@ -368,8 +368,8 @@ TEST(AuthIntegration, SaveDbCommandSavesTempAndPromptsRenameForOtherDb)
 
 TEST(AuthIntegration, ParentTdbUserAppliesAcrossAllDatabases)
 {
-    ScopedAuthAndDbDir env("tinydb_tdb_user_test");
-    const std::filesystem::path cli(TINYDB_CLI_PATH);
+    ScopedAuthAndDbDir env("tdb_tdb_user_test");
+    const std::filesystem::path cli(TDB_CLI_PATH);
     ASSERT_TRUE(std::filesystem::exists(cli));
 
     const std::filesystem::path db1 = env.root() / "db1.db";
@@ -407,8 +407,8 @@ TEST(AuthIntegration, ParentTdbUserAppliesAcrossAllDatabases)
               std::string::npos);
     EXPECT_NE(out1.find(".tdb-user requires parent superuser (tdb) privileges"), std::string::npos);
     EXPECT_NE(out1.find("Switched to parent user 'gview@tdb' (viewer)."), std::string::npos);
-    EXPECT_NE(out1.find("tinydb (db1, gview@tdb) >"), std::string::npos);
-    EXPECT_NE(out1.find("tinydb (db2, gview@tdb) >"), std::string::npos);
+    EXPECT_NE(out1.find("tdb (db1, gview@tdb) >"), std::string::npos);
+    EXPECT_NE(out1.find("tdb (db2, gview@tdb) >"), std::string::npos);
 
     // Initialize db2 with tdb
     const std::string init_db2 = "\"" + cli.string() + "\" --db \"" + db2.string() +
@@ -444,4 +444,4 @@ TEST(AuthIntegration, ParentTdbUserAppliesAcrossAllDatabases)
 #endif
 
 } // namespace
-} // namespace tinydb
+} // namespace tdb

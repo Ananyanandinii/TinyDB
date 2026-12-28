@@ -1,13 +1,13 @@
-#include "tinydb/query/statistics.hpp"
+#include "tdb/query/statistics.hpp"
 
 #include <charconv>
 #include <iomanip>
 #include <mutex>
 #include <sstream>
 
-#include "tinydb/query/catalog.hpp"
+#include "tdb/query/catalog.hpp"
 
-namespace tinydb::query {
+namespace tdb::query {
 
 namespace {
 
@@ -289,4 +289,4 @@ std::vector<Value> StatsCatalog::decode_histogram_json(std::string_view json, Da
     return out;
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

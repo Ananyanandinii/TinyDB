@@ -1,10 +1,10 @@
-#include "tinydb/version.hpp"
+#include "tdb/version.hpp"
 
-namespace tinydb {
+namespace tdb {
 
 std::string_view version() noexcept
 {
     return "0.1.0";
 }
 
-} // namespace tinydb
+} // namespace tdb

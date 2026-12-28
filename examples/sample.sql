@@ -1,5 +1,5 @@
--- TinyDB Sample SQL Script
--- Run with: ./cmake-build-debug/tinydb --db sample.db < examples/sample.sql
+-- TDB Sample SQL Script
+-- Run with: ./cmake-build-debug/tdb --db sample.db < examples/sample.sql
 
 CREATE TABLE IF NOT EXISTS products (
     id INT PRIMARY KEY,

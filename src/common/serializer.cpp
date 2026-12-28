@@ -1,11 +1,11 @@
-#include "tinydb/common/serializer.hpp"
+#include "tdb/common/serializer.hpp"
 
 #include <array>
 #include <bit>
 #include <cstring>
 #include <limits>
 
-namespace tinydb {
+namespace tdb {
 
 namespace {
 
@@ -679,4 +679,4 @@ Result<void> deserialize_tuple_into(std::span<const std::byte> data, Tuple& out)
     return reader.read_tuple_into(out);
 }
 
-} // namespace tinydb
+} // namespace tdb

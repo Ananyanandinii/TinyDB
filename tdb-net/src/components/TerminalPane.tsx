@@ -154,12 +154,12 @@ const HELP_TEXT = `Dot-commands:
   .tdb-user <u> <p> <role>     Create or update a global parent user (tdb only)
   .tdb-switch <u> <p>          Switch to a global parent user
   .help                        Show this help message
-  .exit / .quit                Exit TinyDB cleanly
+  .exit / .quit                Exit TDB cleanly
 
 Slash-commands:
   /clear (/cls)                Clear the terminal screen
   /connect <path>              Connect or switch to another database file
-  /savedb <name>               Save temp tinydb.db as <name>.db (or rename DB)
+  /savedb <name>               Save temp tdb.db as <name>.db (or rename DB)
   /desc <table> (/describe)    Show columns, types, constraints, and indexes
   /indexes [table] (/idx)      List B+ Tree indexes for one or all tables
   /count [table]               Show row counts for one or all tables
@@ -177,7 +177,7 @@ Slash-commands:
   /switch-user <u> <p>         Switch to another user account
   /whoami                      Show current authenticated user and role
   /help (/?)                   Show this help message
-  /exit / /quit                Exit TinyDB cleanly
+  /exit / /quit                Exit TDB cleanly
 
 Web extras: .ping | .status | .new | .save | .saveas <path> | .begin/.commit/.rollback | .theme [light|dark]
 Terminate SQL statements with ';'. Any other input runs directly as SQL.`;
@@ -216,9 +216,9 @@ export function TerminalPane({
   const inputRef = useRef<HTMLInputElement>(null);
   const sqlFileInputRef = useRef<HTMLInputElement>(null);
 
-  const dbLabel = basenameOfPath(session.activeDb).replace(/\.db$/i, "") || "tinydb";
+  const dbLabel = basenameOfPath(session.activeDb).replace(/\.db$/i, "") || "tdb";
   const principalLabel = session.dbUser ? session.dbUser : `${session.user}@tdb`;
-  const promptPrefix = `tinydb (${dbLabel}, ${principalLabel}) >`;
+  const promptPrefix = `tdb (${dbLabel}, ${principalLabel}) >`;
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -553,7 +553,7 @@ export function TerminalPane({
             }
 
             const lines: string[] = [
-              `-- TinyDB SQL Dump (${basenameOfPath(session.activeDb)})`,
+              `-- TDB SQL Dump (${basenameOfPath(session.activeDb)})`,
               `-- Generated ${new Date().toISOString()}`,
               "",
             ];
@@ -876,7 +876,7 @@ export function TerminalPane({
             }
             const users = data.users ?? [];
             if (users.length === 0) {
-              appendEntry("info", "(no database-specific users in __tinydb_users)");
+              appendEntry("info", "(no database-specific users in __tdb_users)");
             } else {
               const rows: WireCell[][] = users.map((u) => [
                 { type: "VARCHAR", value: u.username },

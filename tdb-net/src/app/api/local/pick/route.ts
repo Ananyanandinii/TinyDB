@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 const execFileAsync = promisify(execFile);
 
 function isLocalRequest(req: Request): boolean {
-  if (process.env.TINYDB_HOSTED === "true") {
+  if (process.env.TDB_HOSTED === "true") {
     return false;
   }
   const host = (req.headers.get("host") || "").toLowerCase();
@@ -50,8 +50,8 @@ export async function POST(req: Request) {
     if (process.platform === "darwin") {
       const script =
         mode === "folder"
-          ? 'POSIX path of (choose folder with prompt "Select a folder containing TinyDB (.db) files")'
-          : 'POSIX path of (choose file with prompt "Select a TinyDB (.db) database file")';
+          ? 'POSIX path of (choose folder with prompt "Select a folder containing TDB (.db) files")'
+          : 'POSIX path of (choose file with prompt "Select a TDB (.db) database file")';
       const { stdout } = await execFileAsync("osascript", ["-e", script], {
         timeout: 120_000,
       });
@@ -65,8 +65,8 @@ export async function POST(req: Request) {
     if (process.platform === "linux") {
       const args =
         mode === "folder"
-          ? ["--file-selection", "--directory", "--title=Select TinyDB Folder"]
-          : ["--file-selection", "--title=Select TinyDB (.db) File", "--file-filter=*.db"];
+          ? ["--file-selection", "--directory", "--title=Select TDB Folder"]
+          : ["--file-selection", "--title=Select TDB (.db) File", "--file-filter=*.db"];
       const { stdout } = await execFileAsync("zenity", args, { timeout: 120_000 });
       const selectedPath = stdout.trim();
       if (!selectedPath) {

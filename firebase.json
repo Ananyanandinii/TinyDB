@@ -1,31 +1,62 @@
 {
-  "hosting": {
-    "target": "tinydb-net",
-    "public": "firebase-public",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "headers": [
-      {
-        "source": "/{,dashboard,install}",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache, no-store, must-revalidate"
-          }
-        ]
-      }
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "run": {
-          "serviceId": "tinydb-studio",
-          "region": "us-central1"
+  "hosting": [
+    {
+      "target": "tinydb-net",
+      "public": "firebase-public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "headers": [
+        {
+          "source": "/{,dashboard,install}",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, must-revalidate"
+            }
+          ]
         }
-      }
-    ]
-  }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "run": {
+            "serviceId": "tinydb-studio",
+            "region": "us-central1"
+          }
+        }
+      ]
+    },
+    {
+      "target": "tdb-studio",
+      "public": "firebase-public",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "headers": [
+        {
+          "source": "/{,dashboard,install}",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, no-store, must-revalidate"
+            }
+          ]
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "run": {
+            "serviceId": "tdb-studio",
+            "region": "us-central1"
+          }
+        }
+      ]
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "tinydb/cli/pg_proxy.hpp"
-#include "tinydb/cli/remote_client.hpp"
+#include "tdb/cli/pg_proxy.hpp"
+#include "tdb/cli/remote_client.hpp"
 
 #include <array>
 #include <atomic>
@@ -211,17 +211,17 @@ TEST(RemoteCliTest, Phase95RemoteClientAndPgProxyRoundTrip)
 
     // 1. Credentials save/load round-trip
     const auto cred_path =
-        std::filesystem::temp_directory_path() / "tinydb_test_credentials.json";
+        std::filesystem::temp_directory_path() / "tdb_test_credentials.json";
     std::string err;
-    ASSERT_TRUE(tinydb::cli::save_credentials({mock.url(), fake_token}, cred_path, &err)) << err;
-    const auto loaded = tinydb::cli::load_credentials(cred_path);
+    ASSERT_TRUE(tdb::cli::save_credentials({mock.url(), fake_token}, cred_path, &err)) << err;
+    const auto loaded = tdb::cli::load_credentials(cred_path);
     ASSERT_TRUE(loaded.has_value());
     EXPECT_EQ(loaded->url, mock.url());
     EXPECT_EQ(loaded->token, fake_token);
     std::filesystem::remove(cred_path);
 
     // 2. RemoteClient health + query + sessionId + error handling
-    tinydb::cli::RemoteClient client(mock.url(), fake_token);
+    tdb::cli::RemoteClient client(mock.url(), fake_token);
     const auto h = client.health();
     ASSERT_TRUE(h.ok) << h.error;
     EXPECT_EQ(h.db_scope, "app.db");
@@ -246,13 +246,13 @@ TEST(RemoteCliTest, Phase95RemoteClientAndPgProxyRoundTrip)
     EXPECT_EQ(mock.close_calls.load(), 1);
 
     // 3. PgProxy raw PG v3 Startup + SimpleQuery ('Q') + Terminate ('X')
-    tinydb::cli::PgProxyConfig pcfg{};
+    tdb::cli::PgProxyConfig pcfg{};
     pcfg.listen_host = "127.0.0.1";
     pcfg.listen_port = 0; // ephemeral
     pcfg.db_name = "app.db";
     pcfg.remote_url = mock.url();
     pcfg.bearer_token = fake_token;
-    tinydb::cli::PgProxy proxy(pcfg);
+    tdb::cli::PgProxy proxy(pcfg);
     ASSERT_TRUE(proxy.start(&err)) << err;
     ASSERT_GT(proxy.bound_port(), 0);
 

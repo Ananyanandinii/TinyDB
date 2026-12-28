@@ -1,4 +1,4 @@
-#include "tinydb/cli/remote_client.hpp"
+#include "tdb/cli/remote_client.hpp"
 
 #include <algorithm>
 #include <array>
@@ -19,7 +19,7 @@
 #include <unistd.h>
 #endif
 
-namespace tinydb::cli {
+namespace tdb::cli {
 
 namespace {
 
@@ -647,9 +647,9 @@ std::filesystem::path default_credentials_path()
     const char* home = std::getenv("HOME");
 #endif
     if (home == nullptr || home[0] == '\0') {
-        return std::filesystem::path(".tinydb") / "credentials.json";
+        return std::filesystem::path(".tdb") / "credentials.json";
     }
-    return std::filesystem::path(home) / ".tinydb" / "credentials.json";
+    return std::filesystem::path(home) / ".tdb" / "credentials.json";
 }
 
 std::optional<RemoteCredentials> load_credentials(const std::filesystem::path& path)
@@ -989,4 +989,4 @@ bool RemoteClient::close_session(const std::string& session_id) const
     return resp.ok;
 }
 
-} // namespace tinydb::cli
+} // namespace tdb::cli

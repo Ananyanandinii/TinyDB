@@ -11,10 +11,10 @@
 #include <sys/stat.h>
 #endif
 
-#include "tinydb/common/auth.hpp"
-#include "tinydb/common/crypto.hpp"
+#include "tdb/common/auth.hpp"
+#include "tdb/common/crypto.hpp"
 
-namespace tinydb {
+namespace tdb {
 namespace {
 
 class ScopedTempDir {
@@ -81,9 +81,9 @@ TEST(CryptoAuthTest, ConstantTimeEquals)
 
 TEST(CryptoAuthTest, MasterUserCreationPersistenceAndPermissions)
 {
-    ScopedTempDir auth_dir("tinydb_auth_unit_test");
+    ScopedTempDir auth_dir("tdb_auth_unit_test");
     const std::string dir_str = auth_dir.path().string();
-    ::setenv("TINYDB_AUTH_DIR", dir_str.c_str(), 1);
+    ::setenv("TDB_AUTH_DIR", dir_str.c_str(), 1);
 
     EXPECT_FALSE(auth::master_user_exists());
 
@@ -133,7 +133,7 @@ TEST(CryptoAuthTest, MasterUserCreationPersistenceAndPermissions)
     ASSERT_TRUE(tdb_still_ok.has_value());
     EXPECT_TRUE(*tdb_still_ok);
 
-    ::unsetenv("TINYDB_AUTH_DIR");
+    ::unsetenv("TDB_AUTH_DIR");
 }
 
 TEST(CryptoAuthTest, Aes256GcmNistSp80038dTestCases13To16AndTamperDetection)
@@ -261,4 +261,4 @@ TEST(CryptoAuthTest, Aes256GcmNistSp80038dTestCases13To16AndTamperDetection)
 }
 
 } // namespace
-} // namespace tinydb
+} // namespace tdb

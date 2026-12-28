@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "tinydb/version.hpp"
+#include "tdb/version.hpp"
 
 TEST(Version, IsDefined)
 {
-    EXPECT_EQ(tinydb::version(), "0.1.0");
+    EXPECT_EQ(tdb::version(), "0.1.0");
 }

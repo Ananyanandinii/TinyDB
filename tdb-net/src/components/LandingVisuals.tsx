@@ -289,17 +289,17 @@ export function WorkbenchHeroPreview() {
       {activeTab === "cli" && (
         <div className="space-y-1.5 p-4 font-mono text-[11px] leading-relaxed">
           <div>
-            <span style={{ color: "var(--landing-cobalt)" }}>tinydb&gt;</span> .tables
+            <span style={{ color: "var(--landing-cobalt)" }}>tdb&gt;</span> .tables
           </div>
           <div style={{ color: "var(--text-secondary)" }}>orders  line_items  customers  (views: v_settled)</div>
           <div>
-            <span style={{ color: "var(--landing-cobalt)" }}>tinydb&gt;</span> /explain SELECT * FROM orders WHERE id = 42;
+            <span style={{ color: "var(--landing-cobalt)" }}>tdb&gt;</span> /explain SELECT * FROM orders WHERE id = 42;
           </div>
           <div style={{ color: "var(--text-secondary)" }}>
             IndexScan(__pk_orders) [rows=1, cost=2.0] · plan_cache=HIT
           </div>
           <div>
-            <span style={{ color: "var(--landing-cobalt)" }}>tinydb&gt;</span> .stats
+            <span style={{ color: "var(--landing-cobalt)" }}>tdb&gt;</span> .stats
           </div>
           <div style={{ color: "var(--landing-emerald)" }}>
             ARC hit: 98.9% · shards: 16 · format: TDB1
@@ -468,7 +468,7 @@ export function BentoCapabilitiesGrid() {
             <h3 className="m-0 text-[14px] font-semibold">Multi-DB TLS 1.3 Wire</h3>
           </div>
           <p className="m-0 text-[12px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-            Concurrent per-DB multiplexing over :9090, optional PG wire (--pg-port), and native tinydb serve.
+            Concurrent per-DB multiplexing over :9090, optional PG wire (--pg-port), and native tdb serve.
           </p>
         </div>
 
@@ -591,7 +591,7 @@ export function BentoCapabilitiesGrid() {
           <div>
             <span style={{ color: "var(--landing-cobalt)" }}>&gt;</span> /create-user analyst editor orders
           </div>
-          <div style={{ color: "var(--landing-emerald)" }}>Stored in __tinydb_users (PBKDF2-HMAC-SHA256)</div>
+          <div style={{ color: "var(--landing-emerald)" }}>Stored in __tdb_users (PBKDF2-HMAC-SHA256)</div>
           <div>
             <span style={{ color: "var(--landing-cobalt)" }}>&gt;</span> .indexes orders
           </div>
@@ -740,22 +740,22 @@ const ARCHITECTURE_LAYERS = [
     summary:
       "Multi-tab SQL editor, SchemaExplorer (tables, indexes, views), CLI-parity terminal, and session-pooled binary wire client.",
     detail: "Supports Google Sign-In, isolated device master.auth, upload/download of .db files, and debounced Cloud Storage sync.",
-    memorySpec: "Studio: tinydb-wire.ts (11 types, PREPARE, STREAM) · TLS 1.3 via session-pool.ts",
+    memorySpec: "Studio: tdb-wire.ts (11 types, PREPARE, STREAM) · TLS 1.3 via session-pool.ts",
   },
   {
     layer: "02",
     name: "Multi-DB Server, JDBC & Native Wire",
-    runtime: "Java 25 FFM · jlink JRE · tinydb serve",
+    runtime: "Java 25 FFM · jlink JRE · tdb serve",
     icon: Server,
     summary:
       "ConcurrentHashMap<Path, ManagedEngine> isolates multiple live databases per server with TLS 1.3 on :9090 and optional PG wire.",
-    detail: "Ships a full JDBC driver (PreparedStatement, batch, generated keys, DatabaseMetaData) plus a headless zero-JVM C++23 tinydb serve.",
+    detail: "Ships a full JDBC driver (PreparedStatement, batch, generated keys, DatabaseMetaData) plus a headless zero-JVM C++23 tdb serve.",
     memorySpec: "Wire Header (7B): [0x54 'T'][0x01 VER][OP 1B][LEN 4B] · 4 MiB streaming batches",
   },
   {
     layer: "03",
     name: "Cost-Based Optimizer & Hybrid Executor",
-    runtime: "__tinydb_stats · DP Joins · Vectorized + Volcano",
+    runtime: "__tdb_stats · DP Joins · Vectorized + Volcano",
     icon: Cpu,
     summary:
       "Equi-depth histograms drive System-R bitmask DP join ordering, IndexOnlyScan, descending index-order LIMIT, and external merge sort.",
@@ -765,7 +765,7 @@ const ARCHITECTURE_LAYERS = [
   {
     layer: "04",
     name: "MVCC / SSI, In-Place B+ Trees & ARIES WAL",
-    runtime: "Per-Session Locks · tinydb::index · tinydb::transaction",
+    runtime: "Per-Session Locks · tdb::index · tdb::transaction",
     icon: GitBranch,
     summary:
       "Replaced global Database::mutex_ with schema_latch_ + session_mutex_ for true multi-core execution with SSI write-skew detection and 2PC.",

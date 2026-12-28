@@ -8,20 +8,20 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/common/serializer.hpp"
-#include "tinydb/index/bplus_tree.hpp"
-#include "tinydb/storage/buffer_pool.hpp"
-#include "tinydb/storage/disk_manager.hpp"
+#include "tdb/common/serializer.hpp"
+#include "tdb/index/bplus_tree.hpp"
+#include "tdb/storage/buffer_pool.hpp"
+#include "tdb/storage/disk_manager.hpp"
 
-using namespace tinydb;
-using namespace tinydb::index;
-using namespace tinydb::storage;
+using namespace tdb;
+using namespace tdb::index;
+using namespace tdb::storage;
 
 namespace {
 
 std::filesystem::path temp_db_path(const std::string& name)
 {
-    auto p = std::filesystem::temp_directory_path() / ("tinydb_bpt_" + name + ".db");
+    auto p = std::filesystem::temp_directory_path() / ("tdb_bpt_" + name + ".db");
     std::filesystem::remove(p);
     std::filesystem::remove(std::filesystem::path(p.string() + ".wal"));
     return p;

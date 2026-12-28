@@ -1,9 +1,9 @@
-#include "tinydb/transaction/mvcc.hpp"
+#include "tdb/transaction/mvcc.hpp"
 
 #include <algorithm>
 #include <cstring>
 
-namespace tinydb::transaction {
+namespace tdb::transaction {
 
 namespace {
 
@@ -549,4 +549,4 @@ void MvccManager::stop_vacuum_worker()
     }
 }
 
-} // namespace tinydb::transaction
+} // namespace tdb::transaction

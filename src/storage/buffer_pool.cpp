@@ -1,12 +1,12 @@
-#include "tinydb/storage/buffer_pool.hpp"
+#include "tdb/storage/buffer_pool.hpp"
 
 #include <algorithm>
 #include <cstring>
 #include <utility>
 
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-namespace tinydb::storage {
+namespace tdb::storage {
 
 namespace {
 
@@ -839,4 +839,4 @@ void BufferPool::release_write(uint32_t shard_idx, FrameID frame_id, bool mark_d
     unpin_frame_locked(shard, frame_id);
 }
 
-} // namespace tinydb::storage
+} // namespace tdb::storage

@@ -44,8 +44,9 @@ interface CachedPat {
 }
 
 const PAT_PREFIX = "tdb_pat_";
-const PAT_CLOUD_USER_PREFIX = "tinydb/users";
-const PAT_CLOUD_INDEX_PREFIX = "tinydb/pat-index";
+// Defaults intentionally share the live prefix with tinydb-net.web.app so both deployments stay consistent.
+const PAT_CLOUD_USER_PREFIX = process.env.TDB_CLOUD_PREFIX?.trim() || "tinydb/users";
+const PAT_CLOUD_INDEX_PREFIX = process.env.TDB_PAT_INDEX_PREFIX?.trim() || "tinydb/pat-index";
 const CACHE_TTL_MS = 60_000;
 const VALID_ROLES = new Set<PatRole>(["admin", "editor", "viewer"]);
 

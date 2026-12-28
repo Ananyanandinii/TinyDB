@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildCheckpointFrame, buildSaveAsFrame } from "@/lib/tinydb-wire";
+import { buildCheckpointFrame, buildSaveAsFrame } from "@/lib/tdb-wire";
 import { isHostedBuiltInTarget } from "@/lib/device-auth";
 import { verifyGoogleSessionFromRequest } from "@/lib/firebase-admin";
 import { resolveScopedUserDbPath, uploadUserDbToCloud } from "@/lib/cloud-storage";

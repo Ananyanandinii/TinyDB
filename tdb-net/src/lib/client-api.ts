@@ -206,18 +206,18 @@ export function buildApiHeaders(params: {
 }): Record<string, string> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    "x-tinydb-host": params.host,
-    "x-tinydb-port": String(params.port),
+    "x-tdb-host": params.host,
+    "x-tdb-port": String(params.port),
   };
   if (params.sessionId) {
-    headers["x-tinydb-session"] = params.sessionId;
+    headers["x-tdb-session"] = params.sessionId;
   }
   if (params.user) {
-    headers["x-tinydb-user"] = params.user;
+    headers["x-tdb-user"] = params.user;
   }
   const deviceId = getOrCreateDeviceId();
   if (deviceId) {
-    headers["x-tinydb-device"] = deviceId;
+    headers["x-tdb-device"] = deviceId;
   }
   return headers;
 }

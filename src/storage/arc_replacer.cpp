@@ -1,8 +1,8 @@
-#include "tinydb/storage/arc_replacer.hpp"
+#include "tdb/storage/arc_replacer.hpp"
 
 #include <algorithm>
 
-namespace tinydb::storage {
+namespace tdb::storage {
 
 ARCReplacer::ARCReplacer(std::size_t capacity)
     : capacity_(capacity == 0 ? 1 : capacity)
@@ -206,4 +206,4 @@ std::size_t ARCReplacer::target_p() const
     return p_;
 }
 
-} // namespace tinydb::storage
+} // namespace tdb::storage

@@ -1,4 +1,4 @@
-#include "tinydb/common/types.hpp"
+#include "tdb/common/types.hpp"
 
 #include <algorithm>
 #include <array>
@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #endif
 
-namespace tinydb {
+namespace tdb {
 
 namespace {
 
@@ -1203,4 +1203,4 @@ std::optional<Value> coerce_value(const Value& value, DataType target_type)
     return std::nullopt;
 }
 
-} // namespace tinydb
+} // namespace tdb

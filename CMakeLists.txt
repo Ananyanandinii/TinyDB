@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(TinyDB VERSION 0.1.0 LANGUAGES CXX)
+project(TDB VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,11 +9,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
 include(GNUInstallDirs)
 
-option(TINYDB_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
-option(TINYDB_BUILD_BENCHMARKS "Build TinyDB benchmarks" ON)
-option(TINYDB_BUILD_EXAMPLES "Build TinyDB examples" ON)
+option(TDB_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(TDB_BUILD_BENCHMARKS "Build TDB benchmarks" ON)
+option(TDB_BUILD_EXAMPLES "Build TDB examples" ON)
 
-add_library(tinydb_core STATIC
+add_library(tdb_core STATIC
     src/common/auth.cpp
     src/common/crypto.cpp
     src/common/serializer.cpp
@@ -41,18 +41,18 @@ add_library(tinydb_core STATIC
     src/transaction/wal_manager.cpp
     src/version.cpp
 )
-add_library(tinydb::core ALIAS tinydb_core)
-add_library(tinydb::tinydb ALIAS tinydb_core)
+add_library(tdb::core ALIAS tdb_core)
+add_library(tdb::tdb ALIAS tdb_core)
 
-target_compile_features(tinydb_core PUBLIC cxx_std_23)
-set_target_properties(tinydb_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_include_directories(tinydb_core
+target_compile_features(tdb_core PUBLIC cxx_std_23)
+set_target_properties(tdb_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_include_directories(tdb_core
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
 
-function(tinydb_enable_warnings target)
+function(tdb_enable_warnings target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /permissive-)
     else()
@@ -66,8 +66,8 @@ function(tinydb_enable_warnings target)
     endif()
 endfunction()
 
-function(tinydb_enable_sanitizers target)
-    if(NOT TINYDB_ENABLE_SANITIZERS)
+function(tdb_enable_sanitizers target)
+    if(NOT TDB_ENABLE_SANITIZERS)
         return()
     endif()
 
@@ -75,44 +75,44 @@ function(tinydb_enable_sanitizers target)
         target_compile_options(${target} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
         target_link_options(${target} PRIVATE -fsanitize=address,undefined)
     else()
-        message(WARNING "TINYDB_ENABLE_SANITIZERS is not supported by ${CMAKE_CXX_COMPILER_ID}")
+        message(WARNING "TDB_ENABLE_SANITIZERS is not supported by ${CMAKE_CXX_COMPILER_ID}")
     endif()
 endfunction()
 
-tinydb_enable_warnings(tinydb_core)
-tinydb_enable_sanitizers(tinydb_core)
+tdb_enable_warnings(tdb_core)
+tdb_enable_sanitizers(tdb_core)
 
-add_library(tinydb_shared SHARED src/c_api.cpp)
-target_link_libraries(tinydb_shared PRIVATE tinydb_core)
-target_compile_definitions(tinydb_shared PRIVATE TINYDB_SHARED_EXPORTS)
-set_target_properties(tinydb_shared PROPERTIES OUTPUT_NAME "tinydb")
-tinydb_enable_warnings(tinydb_shared)
-tinydb_enable_sanitizers(tinydb_shared)
+add_library(tdb_shared SHARED src/c_api.cpp)
+target_link_libraries(tdb_shared PRIVATE tdb_core)
+target_compile_definitions(tdb_shared PRIVATE TDB_SHARED_EXPORTS)
+set_target_properties(tdb_shared PROPERTIES OUTPUT_NAME "tdb")
+tdb_enable_warnings(tdb_shared)
+tdb_enable_sanitizers(tdb_shared)
 
-add_executable(tinydb
+add_executable(tdb
     main.cpp
     src/cli/pg_proxy.cpp
     src/cli/remote_client.cpp
 )
-target_link_libraries(tinydb PRIVATE tinydb_core)
-tinydb_enable_warnings(tinydb)
-tinydb_enable_sanitizers(tinydb)
+target_link_libraries(tdb PRIVATE tdb_core)
+tdb_enable_warnings(tdb)
+tdb_enable_sanitizers(tdb)
 
-install(TARGETS tinydb RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES docs/tinydb.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+install(TARGETS tdb RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES docs/tdb.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 
-if(TINYDB_BUILD_BENCHMARKS)
-    add_executable(tinydb_bench benchmarks/bench_main.cpp)
-    target_link_libraries(tinydb_bench PRIVATE tinydb_core)
-    tinydb_enable_warnings(tinydb_bench)
-    tinydb_enable_sanitizers(tinydb_bench)
+if(TDB_BUILD_BENCHMARKS)
+    add_executable(tdb_bench benchmarks/bench_main.cpp)
+    target_link_libraries(tdb_bench PRIVATE tdb_core)
+    tdb_enable_warnings(tdb_bench)
+    tdb_enable_sanitizers(tdb_bench)
 endif()
 
-if(TINYDB_BUILD_EXAMPLES)
-    add_executable(tinydb_quickstart examples/quickstart.cpp)
-    target_link_libraries(tinydb_quickstart PRIVATE tinydb_core)
-    tinydb_enable_warnings(tinydb_quickstart)
-    tinydb_enable_sanitizers(tinydb_quickstart)
+if(TDB_BUILD_EXAMPLES)
+    add_executable(tdb_quickstart examples/quickstart.cpp)
+    target_link_libraries(tdb_quickstart PRIVATE tdb_core)
+    tdb_enable_warnings(tdb_quickstart)
+    tdb_enable_sanitizers(tdb_quickstart)
 endif()
 
 if(BUILD_TESTING)

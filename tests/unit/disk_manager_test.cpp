@@ -7,16 +7,16 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/storage/disk_manager.hpp"
+#include "tdb/storage/disk_manager.hpp"
 
-using namespace tinydb;
-using namespace tinydb::storage;
+using namespace tdb;
+using namespace tdb::storage;
 
 namespace {
 
 std::filesystem::path temp_db_path(const std::string& name)
 {
-    auto p = std::filesystem::temp_directory_path() / ("tinydb_dm_" + name + ".db");
+    auto p = std::filesystem::temp_directory_path() / ("tdb_dm_" + name + ".db");
     std::filesystem::remove(p);
     std::filesystem::remove(std::filesystem::path(p.string() + ".wal"));
     return p;

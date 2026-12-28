@@ -2,15 +2,15 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PREFIX="${TINYDB_PREFIX:-${REPO_ROOT}/dist}"
-BIN_DIR="${TINYDB_BIN_DIR:-${HOME}/.local/bin}"
+PREFIX="${TDB_PREFIX:-${REPO_ROOT}/dist}"
+BIN_DIR="${TDB_BIN_DIR:-${HOME}/.local/bin}"
 BUILD_DIR="${REPO_ROOT}/build"
 PURGE_AUTH=0
 ASSUME_YES=0
 
 usage() {
     cat <<EOF
-TinyDB + TinyDB-Net Uninstaller
+TDB + TDB-Net Uninstaller
 
 Usage:
   ./uninst.sh [options]
@@ -18,7 +18,7 @@ Usage:
 Options:
   --prefix <dir>   Install directory to remove (default: ./dist)
   --bin-dir <dir>  Symlink directory to clean (default: ~/.local/bin)
-  --purge-auth     Also remove master auth directory (\$TINYDB_AUTH_DIR or ~/.tinydb)
+  --purge-auth     Also remove master auth directory (\$TDB_AUTH_DIR or ~/.tdb)
   --yes, -y        Skip confirmation prompt
   --help, -h       Show this help message
 EOF
@@ -62,23 +62,23 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-AUTH_DIR="${TINYDB_AUTH_DIR:-${HOME}/.tinydb}"
-PLIST_PATH="${HOME}/Library/LaunchAgents/io.tinydb.server.plist"
-SYSTEMD_UNIT="${HOME}/.config/systemd/user/tinydb-server.service"
-PID_FILE="${AUTH_DIR}/tinydb-server.pid"
+AUTH_DIR="${TDB_AUTH_DIR:-${HOME}/.tdb}"
+PLIST_PATH="${HOME}/Library/LaunchAgents/io.tdb.server.plist"
+SYSTEMD_UNIT="${HOME}/.config/systemd/user/tdb-server.service"
+PID_FILE="${AUTH_DIR}/tdb-server.pid"
 
-echo "The following TinyDB installation artifacts will be removed:"
-echo "  - Running TinyDBServer background service (if active)"
+echo "The following TDB installation artifacts will be removed:"
+echo "  - Running TdbServer background service (if active)"
 echo "  - ${PREFIX}"
-echo "  - ${BIN_DIR}/tinydb (if linked)"
-echo "  - ${BIN_DIR}/tinydb-server (if linked)"
+echo "  - ${BIN_DIR}/tdb (if linked)"
+echo "  - ${BIN_DIR}/tdb-server (if linked)"
 for sys_bin in "/opt/homebrew/bin" "/usr/local/bin"; do
-    if [[ "${BIN_DIR}" != "${sys_bin}" && ( -L "${sys_bin}/tinydb" || -L "${sys_bin}/tinydb-server" ) ]]; then
-        echo "  - ${sys_bin}/tinydb{,-server} (if linked)"
+    if [[ "${BIN_DIR}" != "${sys_bin}" && ( -L "${sys_bin}/tdb" || -L "${sys_bin}/tdb-server" ) ]]; then
+        echo "  - ${sys_bin}/tdb{,-server} (if linked)"
     fi
 done
 echo "  - ${BUILD_DIR}"
-echo "  - ${REPO_ROOT}/tinydb-net/*/target"
+echo "  - ${REPO_ROOT}/tdb-java/*/target"
 if [[ "${PURGE_AUTH}" -eq 1 ]]; then
     echo "  - ${AUTH_DIR} (master auth)"
 fi
@@ -97,7 +97,7 @@ fi
 
 if [[ -f "${PLIST_PATH}" ]]; then
     if command -v launchctl >/dev/null 2>&1; then
-        launchctl bootout "gui/$(id -u)/io.tinydb.server" >/dev/null 2>&1 || true
+        launchctl bootout "gui/$(id -u)/io.tdb.server" >/dev/null 2>&1 || true
     fi
     rm -f "${PLIST_PATH}"
     echo "Stopped and removed LaunchAgent ${PLIST_PATH}"
@@ -105,7 +105,7 @@ fi
 
 if [[ -f "${SYSTEMD_UNIT}" ]]; then
     if command -v systemctl >/dev/null 2>&1; then
-        systemctl --user disable --now tinydb-server.service >/dev/null 2>&1 || true
+        systemctl --user disable --now tdb-server.service >/dev/null 2>&1 || true
     fi
     rm -f "${SYSTEMD_UNIT}"
     if command -v systemctl >/dev/null 2>&1; then
@@ -118,7 +118,7 @@ if [[ -f "${PID_FILE}" ]]; then
     OLD_PID="$(cat "${PID_FILE}" 2>/dev/null || true)"
     if [[ -n "${OLD_PID}" && "${OLD_PID}" =~ ^[0-9]+$ ]] && kill -0 "${OLD_PID}" 2>/dev/null; then
         kill "${OLD_PID}" 2>/dev/null || true
-        echo "Stopped TinyDBServer (PID ${OLD_PID})"
+        echo "Stopped TdbServer (PID ${OLD_PID})"
     fi
     rm -f "${PID_FILE}"
 fi
@@ -128,7 +128,7 @@ if [[ -d "${PREFIX}" ]]; then
     echo "Removed ${PREFIX}"
 fi
 
-for cmd in tinydb tinydb-server; do
+for cmd in tdb tdb-server; do
     if [[ -L "${BIN_DIR}/${cmd}" ]]; then
         rm -f "${BIN_DIR}/${cmd}"
         echo "Removed symlink ${BIN_DIR}/${cmd}"
@@ -146,16 +146,16 @@ if [[ -d "${BUILD_DIR}" ]]; then
     echo "Removed ${BUILD_DIR}"
 fi
 
-if command -v mvn >/dev/null 2>&1 && [[ -f "${REPO_ROOT}/tinydb-net/pom.xml" ]]; then
-    mvn -B -q -f "${REPO_ROOT}/tinydb-net/pom.xml" clean || true
+if command -v mvn >/dev/null 2>&1 && [[ -f "${REPO_ROOT}/tdb-java/pom.xml" ]]; then
+    mvn -B -q -f "${REPO_ROOT}/tdb-java/pom.xml" clean || true
 else
-    rm -rf "${REPO_ROOT}"/tinydb-net/*/target "${REPO_ROOT}/tinydb-net/target"
+    rm -rf "${REPO_ROOT}"/tdb-java/*/target "${REPO_ROOT}/tdb-java/target"
 fi
-echo "Cleaned tinydb-net Maven build outputs"
+echo "Cleaned tdb-net Maven build outputs"
 
 if [[ "${PURGE_AUTH}" -eq 1 && -d "${AUTH_DIR}" ]]; then
     rm -rf "${AUTH_DIR}"
     echo "Removed ${AUTH_DIR}"
 fi
 
-echo "TinyDB uninstall complete."
+echo "TDB uninstall complete."

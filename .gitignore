@@ -16,15 +16,15 @@
 *.dylib
 *.so
 *.dll
-tinydb-net/**/target/
-tinydb-net/target/
-tinydb-net/.gradle/
-tinydb-net/**/build/
+tdb-java/**/target/
+tdb-java/target/
+tdb-java/.gradle/
+tdb-java/**/build/
 
-# Next.js / tinydb-studio
-tinydb-studio/node_modules/
-tinydb-studio/.next/
-tinydb-studio/out/
+# Next.js / tdb-studio
+tdb-studio/node_modules/
+tdb-studio/.next/
+tdb-studio/out/
 
 tdb-net/node_modules/
 tdb-net/.next/

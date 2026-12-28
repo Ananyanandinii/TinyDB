@@ -30,7 +30,7 @@ import {
   type ClientSessionState,
 } from "@/lib/client-api";
 import type { DbFileEntry } from "@/lib/types";
-import { TinyDBLogo } from "./TinyDBLogo";
+import { TdbLogo } from "./TdbLogo";
 import { UserMenu } from "./UserMenu";
 import { useTheme } from "./ThemeProvider";
 
@@ -227,7 +227,7 @@ export function FolderDbPicker({
     setOpening(true);
     setError(null);
     setLocalPickedNote(
-      `Uploading ${matching.length} file${matching.length === 1 ? "" : "s"} to TinyDB...`
+      `Uploading ${matching.length} file${matching.length === 1 ? "" : "s"} to TDB...`
     );
 
     try {
@@ -269,7 +269,7 @@ export function FolderDbPicker({
       }
 
       setLocalPickedNote(
-        `Uploaded ${data.uploadedCount ?? matching.length} database file(s) to ${data.uploadDir || "/data/.tinydb"}.`
+        `Uploaded ${data.uploadedCount ?? matching.length} database file(s) to ${data.uploadDir || "/data/.tdb"}.`
       );
       if (data.uploadDir) {
         setFolderPath(data.uploadDir);
@@ -329,7 +329,7 @@ export function FolderDbPicker({
     }
     let fullTarget = trimmed;
     if (!trimmed.startsWith("/") && !trimmed.startsWith("~")) {
-      const base = resolvedFolder || folderPath || "~/.tinydb";
+      const base = resolvedFolder || folderPath || "~/.tdb";
       fullTarget = `${base.replace(/\/$/, "")}/${trimmed}`;
     }
     if (!fullTarget.toLowerCase().endsWith(".db")) {
@@ -594,7 +594,7 @@ export function FolderDbPicker({
                 onKeyDown={(e) => {
                   if (e.key === "Enter") void loadFolder(folderPath);
                 }}
-                placeholder="~/.tinydb/ or /path/to/folder"
+                placeholder="~/.tdb/ or /path/to/folder"
                 className="tdb-input min-w-[160px] flex-1 font-mono"
               />
               <button
@@ -647,7 +647,7 @@ export function FolderDbPicker({
                     >
                       {loading
                         ? "Listing .db files..."
-                        : `No .db files found in ${resolvedFolder || folderPath || "~/.tinydb/"}`}
+                        : `No .db files found in ${resolvedFolder || folderPath || "~/.tdb/"}`}
                     </td>
                   </tr>
                 ) : (
@@ -764,7 +764,7 @@ export function FolderDbPicker({
           style={{ color: "var(--text-primary)" }}
           title="Return to Tdb Net home"
         >
-          <TinyDBLogo size={20} />
+          <TdbLogo size={20} />
           <span className="text-[13px] font-semibold tracking-tight">Tdb Net</span>
           <span
             className="hidden rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] font-medium xl:inline-block"
@@ -813,7 +813,7 @@ export function FolderDbPicker({
             disabled={opening}
             onClick={() => void handleOpenDb("", true)}
             className="tdb-btn tdb-btn-primary h-[28px] px-2.5 text-[12px] font-medium"
-            title="Create and open a new temporary TinyDB database"
+            title="Create and open a new temporary TDB database"
           >
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">New Temp DB</span>
@@ -932,15 +932,15 @@ export function FolderDbPicker({
                 onClick={() => {
                   setSidebarFilter("temp");
                   if (!session.hosted) {
-                    setFolderPath("~/.tinydb/tmp/");
-                    void loadFolder("~/.tinydb/tmp/");
+                    setFolderPath("~/.tdb/tmp/");
+                    void loadFolder("~/.tdb/tmp/");
                   }
                 }}
                 className="flex w-full cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-[12px] transition-colors hover:bg-[var(--bg-hover)]"
                 style={{ color: "var(--text-secondary)" }}
               >
                 <FolderOpen className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--text-muted)" }} />
-                <span className="truncate font-mono text-[11.5px]">~/.tinydb/tmp/</span>
+                <span className="truncate font-mono text-[11.5px]">~/.tdb/tmp/</span>
               </button>
 
               {pinnedFolders.map((pf) => (
@@ -1172,7 +1172,7 @@ export function FolderDbPicker({
               >
                 Temporary databases are created in{" "}
                 <code className="font-mono text-[11px]" style={{ color: "var(--text-primary)" }}>
-                  ~/.tinydb/tmp/untitled_&lt;timestamp&gt;.db
+                  ~/.tdb/tmp/untitled_&lt;timestamp&gt;.db
                 </code>{" "}
                 and can be promoted to a permanent file anytime via{" "}
                 <code className="font-mono text-[11px]" style={{ color: "var(--text-primary)" }}>
@@ -1228,7 +1228,7 @@ export function FolderDbPicker({
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void loadFolder(folderPath);
                   }}
-                  placeholder="~/.tinydb/ or /path/to/folder"
+                  placeholder="~/.tdb/ or /path/to/folder"
                   className="tdb-input min-w-[180px] flex-1 font-mono text-[12px]"
                   aria-label="Browse folder path"
                 />
@@ -1409,7 +1409,7 @@ export function FolderDbPicker({
                         color: "var(--text-secondary)",
                       }}
                     >
-                      {resolvedFolder || folderPath || "~/.tinydb/"}
+                      {resolvedFolder || folderPath || "~/.tdb/"}
                     </div>
                   </div>
                   {!loading && (

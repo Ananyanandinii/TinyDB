@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildListFolderFrame } from "@/lib/tinydb-wire";
+import { buildListFolderFrame } from "@/lib/tdb-wire";
 import { isHostedBuiltInTarget } from "@/lib/device-auth";
 import { verifyGoogleSessionFromRequest } from "@/lib/firebase-admin";
 import { listUserCloudAndLocalDbs } from "@/lib/cloud-storage";

@@ -5,15 +5,15 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/database.hpp"
+#include "tdb/database.hpp"
 
-using namespace tinydb;
+using namespace tdb;
 
 namespace {
 
 std::filesystem::path temp_db_path(const std::string& name)
 {
-    auto p = std::filesystem::temp_directory_path() / ("tinydb_mvcc_int_" + name + ".db");
+    auto p = std::filesystem::temp_directory_path() / ("tdb_mvcc_int_" + name + ".db");
     std::filesystem::remove(p);
     std::filesystem::remove(std::filesystem::path(p.string() + ".wal"));
     return p;

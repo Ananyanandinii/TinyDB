@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { buildOpenDbFrame } from "@/lib/tinydb-wire";
+import { buildOpenDbFrame } from "@/lib/tdb-wire";
 import { isHostedBuiltInTarget } from "@/lib/device-auth";
 import { verifyGoogleSessionFromRequest } from "@/lib/firebase-admin";
 import { getUserLocalDbDir, uploadUserDbToCloud } from "@/lib/cloud-storage";
@@ -13,11 +13,11 @@ export const runtime = "nodejs";
 const MAX_FILE_BYTES = 64 * 1024 * 1024; // 64 MiB
 
 function resolveUploadDir(): string {
-  const envDir = process.env.TINYDB_AUTH_DIR?.trim();
+  const envDir = process.env.TDB_AUTH_DIR?.trim();
   if (envDir) {
     return path.resolve(envDir);
   }
-  return path.join(os.homedir(), ".tinydb");
+  return path.join(os.homedir(), ".tdb");
 }
 
 function sanitizeFileName(rawName: string): string | null {

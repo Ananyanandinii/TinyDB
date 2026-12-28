@@ -13,7 +13,7 @@ import {
   buildQueryFrame,
   buildQueryStreamFrame,
   type ExecParamValue,
-} from "@/lib/tinydb-wire";
+} from "@/lib/tdb-wire";
 import type { WireCell, WireDataType } from "@/lib/types";
 import {
   closeCursorQuietly,

@@ -1,9 +1,9 @@
-#include "tinydb/transaction/lock_manager.hpp"
+#include "tdb/transaction/lock_manager.hpp"
 
 #include <algorithm>
 #include <array>
 
-namespace tinydb::transaction {
+namespace tdb::transaction {
 
 namespace {
 
@@ -399,4 +399,4 @@ std::vector<std::pair<TxnID, TxnID>> LockManager::wait_for_edges() const
     return edges;
 }
 
-} // namespace tinydb::transaction
+} // namespace tdb::transaction

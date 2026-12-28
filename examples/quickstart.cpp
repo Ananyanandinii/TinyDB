@@ -1,17 +1,17 @@
 #include <filesystem>
 #include <iostream>
 
-#include "tinydb/database.hpp"
+#include "tdb/database.hpp"
 
 int main()
 {
-    const auto db_path = std::filesystem::temp_directory_path() / "tinydb_quickstart.db";
+    const auto db_path = std::filesystem::temp_directory_path() / "tdb_quickstart.db";
     std::filesystem::remove(db_path);
     std::filesystem::remove(std::filesystem::path(db_path.string() + ".wal"));
 
-    auto db_res = tinydb::Database::open(db_path);
+    auto db_res = tdb::Database::open(db_path);
     if (!db_res) {
-        std::cerr << "Failed to open TinyDB: " << db_res.error().message << "\n";
+        std::cerr << "Failed to open TDB: " << db_res.error().message << "\n";
         return 1;
     }
     auto& db = **db_res;
@@ -43,9 +43,9 @@ int main()
     std::cout << "Books priced >= $40.00 (index scan: " << (result.used_index ? "yes" : "no")
               << "):\n";
     for (const auto& row : result.rows) {
-        std::cout << "  [" << tinydb::value_to_string(row[0]) << "] "
-                  << tinydb::value_to_string(row[1]) << " - $"
-                  << tinydb::value_to_string(row[2]) << "\n";
+        std::cout << "  [" << tdb::value_to_string(row[0]) << "] "
+                  << tdb::value_to_string(row[1]) << " - $"
+                  << tdb::value_to_string(row[2]) << "\n";
     }
 
     db_res->reset();

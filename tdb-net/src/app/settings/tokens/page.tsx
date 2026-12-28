@@ -52,7 +52,7 @@ function ApiTokensContent({ session }: { session: ClientSessionState }) {
   const [copiedField, setCopiedField] = useState<string | null>(null);
 
   const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://tinydb-net.web.app";
+    typeof window !== "undefined" ? window.location.origin : "https://tdb-studio.web.app";
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -173,10 +173,10 @@ function ApiTokensContent({ session }: { session: ClientSessionState }) {
     : databases[0]?.name || "app.db";
 
   const cliSnippet = createdToken
-    ? `tinydb login --url ${origin} --token ${createdToken.rawToken}`
+    ? `tdb login --url ${origin} --token ${createdToken.rawToken}`
     : "";
   const pythonSnippet = createdToken
-    ? `import tinydb_client\n\nwith tinydb_client.connect("${origin}", db="${sampleDb}", token="${createdToken.rawToken}") as conn:\n    cur = conn.cursor()\n    cur.execute("SELECT 1")\n    print(cur.fetchall())`
+    ? `import tdb_client\n\nwith tdb_client.connect("${origin}", db="${sampleDb}", token="${createdToken.rawToken}") as conn:\n    cur = conn.cursor()\n    cur.execute("SELECT 1")\n    print(cur.fetchall())`
     : "";
 
   return (
@@ -455,7 +455,7 @@ export default function ApiTokensSettingsPage() {
   return (
     <SettingsShell
       title="API Tokens"
-      description="Create scoped Personal Access Tokens to connect to your cloud databases from the TinyDB CLI, Python SDK, or a local PostgreSQL proxy."
+      description="Create scoped Personal Access Tokens to connect to your cloud databases from the TDB CLI, Python SDK, or a local PostgreSQL proxy."
     >
       {({ session }) => <ApiTokensContent session={session} />}
     </SettingsShell>

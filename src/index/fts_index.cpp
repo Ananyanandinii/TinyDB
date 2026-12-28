@@ -1,11 +1,11 @@
-#include "tinydb/index/fts_index.hpp"
+#include "tdb/index/fts_index.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <unordered_set>
 
-namespace tinydb::index {
+namespace tdb::index {
 
 std::vector<std::string> FtsIndex::tokenize(std::string_view text)
 {
@@ -127,4 +127,4 @@ double FtsIndex::compute_bm25(std::string_view doc_text, std::string_view query_
     return score;
 }
 
-} // namespace tinydb::index
+} // namespace tdb::index

@@ -1,15 +1,15 @@
-# TinyDB Executable & Usage Guide
+# TDB Executable & Usage Guide
 
-TinyDB (`tinydb`) is a standalone, embedded, ACID-compliant relational SQL database CLI written in C++23 with zero external runtime dependencies.
+TDB (`tdb`) is a standalone, embedded, ACID-compliant relational SQL database CLI written in C++23 with zero external runtime dependencies.
 
 ---
 
 ## 1. Building & Installing the Executable
 
-A Release build of the `tinydb` executable is built at:
+A Release build of the `tdb` executable is built at:
 
 ```text
-build/release/tinydb
+build/release/tdb
 ```
 
 ### Build from Source (Release)
@@ -18,32 +18,32 @@ If you need to rebuild the optimized Release executable:
 
 ```sh
 cmake -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-cmake --build build/release --target tinydb -j
+cmake --build build/release --target tdb -j
 ```
 
 *(If `BUILD_TESTING=ON` is desired, use `cmake --preset release && cmake --build --preset release` — requires network access on first configure to fetch GoogleTest.)*
 
-### Install `tinydb` to Your `PATH`
+### Install `tdb` to Your `PATH`
 
-`CMakeLists.txt` includes standard `GNUInstallDirs` install rules for the `tinydb` executable:
+`CMakeLists.txt` includes standard `GNUInstallDirs` install rules for the `tdb` executable:
 
 ```sh
-# Install to user-local bin (~/.local/bin/tinydb)
+# Install to user-local bin (~/.local/bin/tdb)
 cmake --install build/release --prefix ~/.local
 
-# Or install system-wide (/usr/local/bin/tinydb)
+# Or install system-wide (/usr/local/bin/tdb)
 sudo cmake --install build/release --prefix /usr/local
 ```
 
-Once installed in a directory on your `PATH`, you can invoke `tinydb` directly instead of `./build/release/tinydb`.
+Once installed in a directory on your `PATH`, you can invoke `tdb` directly instead of `./build/release/tdb`.
 
 ### Companion Executables & Tests
 
 | Target | Path (Debug build) | Purpose |
 | :--- | :--- | :--- |
-| `tinydb` | `build/release/tinydb` | Main SQL CLI & interactive REPL |
-| `tinydb_bench` | `cmake-build-debug/tinydb_bench` | Storage & B+ Tree performance benchmarks |
-| `tinydb_quickstart` | `cmake-build-debug/tinydb_quickstart` | Embedded C++23 API example |
+| `tdb` | `build/release/tdb` | Main SQL CLI & interactive REPL |
+| `tdb_bench` | `cmake-build-debug/tdb_bench` | Storage & B+ Tree performance benchmarks |
+| `tdb_quickstart` | `cmake-build-debug/tdb_quickstart` | Embedded C++23 API example |
 
 Run the full test suite:
 
@@ -56,14 +56,14 @@ ctest --test-dir cmake-build-debug --output-on-failure
 ## 2. Running the Executable (CLI Options)
 
 ```text
-tinydb [--db <path>] [--exec "<sql>"] [--version] [--help]
+tdb [--db <path>] [--exec "<sql>"] [--version] [--help]
 ```
 
 | Flag | Description |
 | :--- | :--- |
-| `--db <path>` | Path to the database file. Creates a new database if it does not exist. Defaults to `tinydb.db` in the current working directory. |
+| `--db <path>` | Path to the database file. Creates a new database if it does not exist. Defaults to `tdb.db` in the current working directory. |
 | `--exec "<sql>"` | Execute one or more semicolon-separated SQL statements non-interactively and exit. When multiple statements are provided, all are executed in order and the final statement's result is printed. |
-| `--version`, `-v` | Print the TinyDB version (`TinyDB 0.1.0`) and exit. |
+| `--version`, `-v` | Print the TDB version (`TDB 0.1.0`) and exit. |
 | `--help`, `-h` | Print CLI usage help and exit. |
 
 ### Exit Codes
@@ -78,32 +78,32 @@ tinydb [--db <path>] [--exec "<sql>"] [--version] [--help]
 Launch without `--exec` to enter the interactive SQL shell:
 
 ```sh
-./build/release/tinydb --db mydata.db
+./build/release/tdb --db mydata.db
 ```
 
 - **Prompts**:
-  - `tinydb (<db>) > ` — Ready for a new SQL statement or dot/slash-command (shows the active database filename, e.g. `tinydb (mydata.db) > `).
-  - `tinydb (<db>)* > ` — Inside an active explicit transaction (`BEGIN;`).
+  - `tdb (<db>) > ` — Ready for a new SQL statement or dot/slash-command (shows the active database filename, e.g. `tdb (mydata.db) > `).
+  - `tdb (<db>)* > ` — Inside an active explicit transaction (`BEGIN;`).
   - `   ...> ` — Multi-line SQL continuation (waiting for `;`).
 - Terminate SQL statements with `;`. Multi-line SQL statements are supported.
-- On clean exit (`.exit`, `.quit`, or `EOF` / `Ctrl+D`), TinyDB flushes dirty pages and checkpoints the Write-Ahead Log (WAL).
+- On clean exit (`.exit`, `.quit`, or `EOF` / `Ctrl+D`), TDB flushes dirty pages and checkpoints the Write-Ahead Log (WAL).
 
 #### B. One-Shot (`--exec`) Mode
 
 Ideal for shell scripts and quick queries:
 
 ```sh
-./build/release/tinydb --db mydata.db --exec "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(64) NOT NULL);"
-./build/release/tinydb --db mydata.db --exec "INSERT INTO users VALUES (1, 'Alice'), (2, 'Bob');"
-./build/release/tinydb --db mydata.db --exec "SELECT * FROM users ORDER BY id ASC;"
+./build/release/tdb --db mydata.db --exec "CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(64) NOT NULL);"
+./build/release/tdb --db mydata.db --exec "INSERT INTO users VALUES (1, 'Alice'), (2, 'Bob');"
+./build/release/tdb --db mydata.db --exec "SELECT * FROM users ORDER BY id ASC;"
 ```
 
 #### C. SQL Script / Piped Input Mode
 
-Redirect a `.sql` file (which may contain both SQL statements and dot-commands) into `tinydb`:
+Redirect a `.sql` file (which may contain both SQL statements and dot-commands) into `tdb`:
 
 ```sh
-./build/release/tinydb --db sample.db < examples/sample.sql
+./build/release/tdb --db sample.db < examples/sample.sql
 ```
 
 ---
@@ -145,33 +145,33 @@ Dot-commands (`.`) and slash-commands (`/`) must start at the beginning of a lin
 
 ---
 
-## 4. Commands & Snippets at the `tinydb>` Prompt
+## 4. Commands & Snippets at the `tdb>` Prompt
 
-Once you start the executable (`./build/release/tinydb` or `./build/release/tinydb --db mydata.db`) and see the `tinydb> ` prompt, you can enter any of the following dot-commands or SQL snippets directly.
+Once you start the executable (`./build/release/tdb` or `./build/release/tdb --db mydata.db`) and see the `tdb> ` prompt, you can enter any of the following dot-commands or SQL snippets directly.
 
 ### Session & Inspection Commands (`.` and `/`)
 
 ```text
-tinydb> .help
-tinydb> /help
-tinydb> /clear
-tinydb> /connect examples/abc.db
-tinydb> .tables
-tinydb> /desc users
-tinydb> /indexes
-tinydb> /count
-tinydb> /explain SELECT * FROM users WHERE id = 1;
-tinydb> /format json
-tinydb> /timing off
-tinydb> /wal
-tinydb> /dump users backup_users.sql
-tinydb> .schema users
-tinydb> /history
-tinydb> /run examples/sample.sql
-tinydb> /export users.csv SELECT id, name, score FROM users ORDER BY id ASC;
-tinydb> .stats
-tinydb> .checkpoint
-tinydb> .exit
+tdb> .help
+tdb> /help
+tdb> /clear
+tdb> /connect examples/abc.db
+tdb> .tables
+tdb> /desc users
+tdb> /indexes
+tdb> /count
+tdb> /explain SELECT * FROM users WHERE id = 1;
+tdb> /format json
+tdb> /timing off
+tdb> /wal
+tdb> /dump users backup_users.sql
+tdb> .schema users
+tdb> /history
+tdb> /run examples/sample.sql
+tdb> /export users.csv SELECT id, name, score FROM users ORDER BY id ASC;
+tdb> .stats
+tdb> .checkpoint
+tdb> .exit
 ```
 
 *(You can also use `.quit`, `/exit`, or `/quit`.)*
@@ -262,7 +262,7 @@ DELETE FROM users;
 
 ### Transactions (`BEGIN` / `COMMIT` / `ROLLBACK`)
 
-When you run `BEGIN;`, the prompt changes from `tinydb> ` to `tinydb*> ` to indicate an active transaction:
+When you run `BEGIN;`, the prompt changes from `tdb> ` to `tdb*> ` to indicate an active transaction:
 
 ```sql
 -- Commit changes durably to the WAL
@@ -337,7 +337,7 @@ DELETE FROM table_name
 [WHERE predicate];
 ```
 
-> **Note:** When a `WHERE` clause includes equality (`=`) or range (`<`, `<=`, `>`, `>=`) predicates on an indexed column (including `PRIMARY KEY`), TinyDB's planner automatically selects an `IndexScan` over the B+ Tree and displays `index scan` in the query summary.
+> **Note:** When a `WHERE` clause includes equality (`=`) or range (`<`, `<=`, `>`, `>=`) predicates on an indexed column (including `PRIMARY KEY`), TDB's planner automatically selects an `IndexScan` over the B+ Tree and displays `index scan` in the query summary.
 
 ### Expressions & Operators
 
@@ -368,7 +368,7 @@ ROLLBACK;           -- or: ROLLBACK TRANSACTION; (undoes changes via CLRs)
 
 ```sh
 # 1. Start an interactive session with a new database file
-./build/release/tinydb --db store.db
+./build/release/tdb --db store.db
 ```
 
 Inside the REPL:
@@ -404,5 +404,5 @@ ROLLBACK;
 .exit
 ```
 
-`cmake --build build/release --target tinydb
+`cmake --build build/release --target tdb
 cmake --install build/release --prefix ~/.local`

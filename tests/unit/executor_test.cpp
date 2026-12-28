@@ -4,10 +4,10 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/query/executor.hpp"
+#include "tdb/query/executor.hpp"
 
-using namespace tinydb;
-using namespace tinydb::query;
+using namespace tdb;
+using namespace tdb::query;
 
 namespace {
 

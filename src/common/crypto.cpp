@@ -1,4 +1,4 @@
-#include "tinydb/common/crypto.hpp"
+#include "tdb/common/crypto.hpp"
 
 #include <algorithm>
 #include <array>
@@ -12,7 +12,7 @@
 #include <bcrypt.h>
 #endif
 
-namespace tinydb::crypto {
+namespace tdb::crypto {
 namespace {
 
 constexpr std::array<uint32_t, 64> kSha256K = {
@@ -712,4 +712,4 @@ bool aes256_gcm_decrypt(const Aes256Key& key,
     return true;
 }
 
-} // namespace tinydb::crypto
+} // namespace tdb::crypto

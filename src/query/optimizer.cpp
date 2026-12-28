@@ -1,4 +1,4 @@
-#include "tinydb/query/optimizer.hpp"
+#include "tdb/query/optimizer.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -6,9 +6,9 @@
 #include <type_traits>
 #include <unordered_set>
 
-#include "tinydb/query/executor.hpp"
+#include "tdb/query/executor.hpp"
 
-namespace tinydb::query {
+namespace tdb::query {
 
 namespace {
 
@@ -1083,4 +1083,4 @@ std::vector<std::size_t> Optimizer::order_inner_joins_dp(
     return order;
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

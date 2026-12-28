@@ -255,7 +255,7 @@ function ManageUsersContent({
           </div>
           <div>
             <div className="text-[11px]" style={{ color: "var(--text-muted)" }}>
-              Active TinyDB User
+              Active TDB User
             </div>
             <div className="mt-0.5 font-mono font-semibold">{session.user}</div>
           </div>
@@ -485,7 +485,7 @@ export default function ManageUsersPage() {
   return (
     <SettingsShell
       title="Manage User"
-      description="View your connected account, switch active TinyDB parent users, and add new users to your synced master.auth."
+      description="View your connected account, switch active TDB parent users, and add new users to your synced master.auth."
     >
       {({ session, onSessionChange }) => (
         <ManageUsersContent session={session} onSessionChange={onSessionChange} />

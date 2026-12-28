@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildAuthFrame, buildPingFrame } from "@/lib/tinydb-wire";
+import { buildAuthFrame, buildPingFrame } from "@/lib/tdb-wire";
 import {
   authenticateCloudAccountUser,
   isHostedBuiltInTarget,

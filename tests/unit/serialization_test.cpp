@@ -7,12 +7,12 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/common/config.hpp"
-#include "tinydb/common/serializer.hpp"
-#include "tinydb/common/status.hpp"
-#include "tinydb/common/types.hpp"
+#include "tdb/common/config.hpp"
+#include "tdb/common/serializer.hpp"
+#include "tdb/common/status.hpp"
+#include "tdb/common/types.hpp"
 
-using namespace tinydb;
+using namespace tdb;
 
 TEST(Serializer, PrimitivesRoundTrip)
 {
@@ -27,7 +27,7 @@ TEST(Serializer, PrimitivesRoundTrip)
     ASSERT_TRUE(writer.write_f64(3.141592653589793).has_value());
     ASSERT_TRUE(writer.write_bool(true).has_value());
     ASSERT_TRUE(writer.write_bool(false).has_value());
-    ASSERT_TRUE(writer.write_string("hello tinydb").has_value());
+    ASSERT_TRUE(writer.write_string("hello tdb").has_value());
     ASSERT_TRUE(writer.write_rid(RID{42, 7}).has_value());
 
     BinaryReader reader(writer.written());
@@ -39,7 +39,7 @@ TEST(Serializer, PrimitivesRoundTrip)
     EXPECT_DOUBLE_EQ(*reader.read_f64(), 3.141592653589793);
     EXPECT_TRUE(*reader.read_bool());
     EXPECT_FALSE(*reader.read_bool());
-    EXPECT_EQ(*reader.read_string(), "hello tinydb");
+    EXPECT_EQ(*reader.read_string(), "hello tdb");
     const auto rid = *reader.read_rid();
     EXPECT_EQ(rid.page_id, 42U);
     EXPECT_EQ(rid.slot_id, 7U);
@@ -51,7 +51,7 @@ TEST(Serializer, TupleRoundTrip)
     Tuple original{
         int64_t{42},
         double{-12.75},
-        std::string{"TinyDB SQL Engine"},
+        std::string{"TDB SQL Engine"},
         true,
         std::monostate{},
         std::string{""},
