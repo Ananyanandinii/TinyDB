@@ -1,4 +1,4 @@
-#include "tinydb/index/bplus_tree.hpp"
+#include "tdb/index/bplus_tree.hpp"
 
 #include <algorithm>
 #include <array>
@@ -7,10 +7,10 @@
 #include <limits>
 #include <unordered_set>
 
-#include "tinydb/common/serializer.hpp"
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/common/serializer.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-namespace tinydb::index {
+namespace tdb::index {
 
 namespace {
 
@@ -2788,4 +2788,4 @@ Result<void> BPlusTree::apply_leaf_delete(std::span<std::byte, PAGE_SIZE> page_b
     return {};
 }
 
-} // namespace tinydb::index
+} // namespace tdb::index

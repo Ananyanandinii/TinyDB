@@ -21,7 +21,7 @@ import {
   decodeResponseFrame,
   OpCode,
   type WireResponse,
-} from "@/lib/tinydb-wire";
+} from "@/lib/tdb-wire";
 import type { WireCell } from "@/lib/types";
 
 export function resolveV1Target(req: Request) {
@@ -41,7 +41,7 @@ export async function allocateV1Session(
   try {
     const ping = await sendFrameOnSocket(socket, buildPingFrame());
     if (ping.response.type !== "PONG") {
-      throw new Error("TinyDB server failed health ping.");
+      throw new Error("TDB server failed health ping.");
     }
     const openResp = await sendFrameOnSocket(socket, buildOpenDbFrame(resolvedLocalPath, false));
     if (openResp.response.type === "ERROR") {

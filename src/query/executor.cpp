@@ -1,4 +1,4 @@
-#include "tinydb/query/executor.hpp"
+#include "tdb/query/executor.hpp"
 
 #include <algorithm>
 #include <array>
@@ -21,17 +21,17 @@
 #include <unistd.h>
 #endif
 
-#include "tinydb/common/auth.hpp"
-#include "tinydb/common/serializer.hpp"
-#include "tinydb/index/fts_index.hpp"
-#include "tinydb/query/optimizer.hpp"
-#include "tinydb/query/vectorized.hpp"
-#include "tinydb/query/parser.hpp"
-#include "tinydb/storage/slotted_page.hpp"
-#include "tinydb/transaction/lock_manager.hpp"
-#include "tinydb/transaction/mvcc.hpp"
+#include "tdb/common/auth.hpp"
+#include "tdb/common/serializer.hpp"
+#include "tdb/index/fts_index.hpp"
+#include "tdb/query/optimizer.hpp"
+#include "tdb/query/vectorized.hpp"
+#include "tdb/query/parser.hpp"
+#include "tdb/storage/slotted_page.hpp"
+#include "tdb/transaction/lock_manager.hpp"
+#include "tdb/transaction/mvcc.hpp"
 
-namespace tinydb::query {
+namespace tdb::query {
 
 namespace {
 
@@ -2654,7 +2654,7 @@ Result<void> SortExecutor::init()
         const uint64_t pid = current_process_id();
         const uint64_t seq = g_sort_run_counter.fetch_add(1, std::memory_order_relaxed);
         const std::filesystem::path run_path =
-            dir / ("tinydb.sort." + std::to_string(pid) + "." + std::to_string(seq) + ".run.tmp");
+            dir / ("tdb.sort." + std::to_string(pid) + "." + std::to_string(seq) + ".run.tmp");
 
         TempRunFile rf{};
         rf.path = run_path;
@@ -6853,7 +6853,7 @@ Result<QueryResult> QueryEngine::exec_analyze(const AnalyzeStmt& stmt,
         }
     }
 
-    // Ensure __tinydb_stats system table exists.
+    // Ensure __tdb_stats system table exists.
     if (catalog_->get_table(auth::kStatsTableName) == nullptr) {
         CreateTableStmt ct{};
         ct.table_name = std::string(auth::kStatsTableName);
@@ -7422,4 +7422,4 @@ Result<QueryResult> QueryEngine::exec_fast_point_lookup(
     return res;
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

@@ -35,7 +35,7 @@
       "inherits": "dev",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
-        "TINYDB_ENABLE_SANITIZERS": "ON"
+        "TDB_ENABLE_SANITIZERS": "ON"
       }
     }
   ],

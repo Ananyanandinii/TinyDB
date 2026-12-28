@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { buildCheckpointFrame, buildSchemaInfoFrame } from "@/lib/tinydb-wire";
+import { buildCheckpointFrame, buildSchemaInfoFrame } from "@/lib/tdb-wire";
 import { isHostedBuiltInTarget } from "@/lib/device-auth";
 import { verifyGoogleSessionFromRequest } from "@/lib/firebase-admin";
 import { isPathInsideUserDbDir } from "@/lib/cloud-storage";

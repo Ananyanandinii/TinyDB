@@ -1,9 +1,9 @@
-#include "tinydb/query/lexer.hpp"
+#include "tdb/query/lexer.hpp"
 
 #include <cctype>
 #include <unordered_map>
 
-namespace tinydb::query {
+namespace tdb::query {
 
 namespace {
 
@@ -471,4 +471,4 @@ Result<std::vector<Token>> Lexer::tokenize()
     return tokens;
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

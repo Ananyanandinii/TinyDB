@@ -81,9 +81,9 @@ export function UserMenu({ session, onLogout, loginHref = "/dashboard" }: UserMe
           await fetch("/api/auth/logout", {
             method: "POST",
             headers: {
-              "x-tinydb-session": session.sessionId,
-              "x-tinydb-host": session.host,
-              "x-tinydb-port": String(session.port),
+              "x-tdb-session": session.sessionId,
+              "x-tdb-host": session.host,
+              "x-tdb-port": String(session.port),
             },
           });
         } catch {

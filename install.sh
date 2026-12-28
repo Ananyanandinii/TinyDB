@@ -2,18 +2,18 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PREFIX="${TINYDB_PREFIX:-${REPO_ROOT}/dist}"
-BIN_DIR="${TINYDB_BIN_DIR:-${HOME}/.local/bin}"
+PREFIX="${TDB_PREFIX:-${REPO_ROOT}/dist}"
+BIN_DIR="${TDB_BIN_DIR:-${HOME}/.local/bin}"
 BUILD_DIR="${REPO_ROOT}/build"
-SERVER_HOST="${TINYDB_HOST:-127.0.0.1}"
-SERVER_PORT="${TINYDB_PORT:-9090}"
-SERVER_DB="${TINYDB_DB:-${HOME}/.tinydb/tinydb.db}"
+SERVER_HOST="${TDB_HOST:-127.0.0.1}"
+SERVER_PORT="${TDB_PORT:-9090}"
+SERVER_DB="${TDB_DB:-${HOME}/.tdb/tdb.db}"
 START_SERVER=1
 RUN_TESTS=0
 
 usage() {
     cat <<EOF
-TinyDB + TinyDB-Net Installer
+TDB + TDB-Net Installer
 
 Usage:
   ./install.sh [options]
@@ -21,10 +21,10 @@ Usage:
 Options:
   --prefix <dir>   Install directory (default: ./dist)
   --bin-dir <dir>  Symlink directory (default: ~/.local/bin)
-  --host <host>    TinyDBServer bind host (default: 0.0.0.0)
-  --port <port>    TinyDBServer listen port (default: 9090)
-  --db <path>      TinyDBServer database file (default: ~/.tinydb/tinydb.db)
-  --no-start       Install without starting TinyDBServer in the background
+  --host <host>    TdbServer bind host (default: 0.0.0.0)
+  --port <port>    TdbServer listen port (default: 9090)
+  --db <path>      TdbServer database file (default: ~/.tdb/tdb.db)
+  --no-start       Install without starting TdbServer in the background
   --with-tests     Run CTest and Maven test suites after building
   --help, -h       Show this help message
 EOF
@@ -135,27 +135,27 @@ if [[ "${RUN_TESTS}" -eq 1 ]]; then
     TESTING_FLAG="ON"
 fi
 
-echo "==> Building TinyDB native engine and CLI..."
+echo "==> Building TDB native engine and CLI..."
 cmake -S "${REPO_ROOT}" -B "${BUILD_DIR}" \
     ${CMAKE_GENERATOR_ARGS[@]+"${CMAKE_GENERATOR_ARGS[@]}"} \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_TESTING="${TESTING_FLAG}" \
-    -DTINYDB_BUILD_BENCHMARKS=OFF \
-    -DTINYDB_BUILD_EXAMPLES=OFF
+    -DTDB_BUILD_BENCHMARKS=OFF \
+    -DTDB_BUILD_EXAMPLES=OFF
 
 if [[ "${RUN_TESTS}" -eq 1 ]]; then
     cmake --build "${BUILD_DIR}" -j "${CPU_COUNT}"
     echo "==> Running C++ tests..."
     ctest --test-dir "${BUILD_DIR}" --output-on-failure
 else
-    cmake --build "${BUILD_DIR}" --target tinydb_shared tinydb -j "${CPU_COUNT}"
+    cmake --build "${BUILD_DIR}" --target tdb_shared tdb -j "${CPU_COUNT}"
 fi
 
 OS_NAME="$(uname -s)"
 case "${OS_NAME}" in
-    Darwin) LIB_NAME="libtinydb.dylib" ;;
-    Linux)  LIB_NAME="libtinydb.so" ;;
-    *)      LIB_NAME="libtinydb.so" ;;
+    Darwin) LIB_NAME="libtdb.dylib" ;;
+    Linux)  LIB_NAME="libtdb.so" ;;
+    *)      LIB_NAME="libtdb.so" ;;
 esac
 
 LIB_PATH="${BUILD_DIR}/${LIB_NAME}"
@@ -164,15 +164,15 @@ if [[ ! -f "${LIB_PATH}" ]]; then
     exit 1
 fi
 
-echo "==> Building tinydb-net Java service..."
+echo "==> Building tdb-net Java service..."
 if [[ "${RUN_TESTS}" -eq 1 ]]; then
-    mvn -B -f "${REPO_ROOT}/tinydb-net/pom.xml" package
+    mvn -B -f "${REPO_ROOT}/tdb-java/pom.xml" package
 else
-    mvn -B -f "${REPO_ROOT}/tinydb-net/pom.xml" -DskipTests package
+    mvn -B -f "${REPO_ROOT}/tdb-java/pom.xml" -DskipTests package
 fi
 
-SERVER_JAR="${REPO_ROOT}/tinydb-net/tinydb-server/target/tinydb-server-0.1.0-SNAPSHOT.jar"
-JDBC_JAR="${REPO_ROOT}/tinydb-net/tinydb-jdbc/target/tinydb-jdbc-0.1.0-SNAPSHOT.jar"
+SERVER_JAR="${REPO_ROOT}/tdb-java/tdb-server/target/tdb-server-0.1.0-SNAPSHOT.jar"
+JDBC_JAR="${REPO_ROOT}/tdb-java/tdb-jdbc/target/tdb-jdbc-0.1.0-SNAPSHOT.jar"
 if [[ ! -f "${SERVER_JAR}" ]]; then
     echo "Error: Shaded server JAR not found at ${SERVER_JAR}" >&2
     exit 1
@@ -185,17 +185,17 @@ echo "==> Installing standalone distribution to ${PREFIX}..."
 cmake --install "${BUILD_DIR}" --prefix "${PREFIX}" >/dev/null
 mkdir -p "${PREFIX}/bin" "${PREFIX}/lib"
 cp "${LIB_PATH}" "${PREFIX}/lib/${LIB_NAME}"
-if [[ ! -f "${PREFIX}/bin/tinydb" ]]; then
-    echo "Error: Expected tinydb binary not found at ${PREFIX}/bin/tinydb" >&2
+if [[ ! -f "${PREFIX}/bin/tdb" ]]; then
+    echo "Error: Expected tdb binary not found at ${PREFIX}/bin/tdb" >&2
     exit 1
 fi
-chmod +x "${PREFIX}/bin/tinydb"
-cp "${SERVER_JAR}" "${PREFIX}/tinydb-server.jar"
+chmod +x "${PREFIX}/bin/tdb"
+cp "${SERVER_JAR}" "${PREFIX}/tdb-server.jar"
 if [[ -f "${JDBC_JAR}" ]]; then
-    cp "${JDBC_JAR}" "${PREFIX}/tinydb-jdbc.jar"
+    cp "${JDBC_JAR}" "${PREFIX}/tdb-jdbc.jar"
 fi
 
-cat > "${PREFIX}/bin/tinydb-server" <<EOF
+cat > "${PREFIX}/bin/tdb-server" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -208,7 +208,7 @@ done
 BIN_DIR="\$(cd -P "\$(dirname "\${SOURCE}")" && pwd)"
 DIST_DIR="\$(cd "\${BIN_DIR}/.." && pwd)"
 
-JAVA_CMD="\${TINYDB_JAVA:-}"
+JAVA_CMD="\${TDB_JAVA:-}"
 if [[ -z "\${JAVA_CMD}" ]]; then
     if [[ -x "${JAVA_BIN}" ]]; then
         JAVA_CMD="${JAVA_BIN}"
@@ -217,16 +217,16 @@ if [[ -z "\${JAVA_CMD}" ]]; then
     fi
 fi
 
-exec "\${JAVA_CMD}" --enable-native-access=ALL-UNNAMED -jar "\${DIST_DIR}/tinydb-server.jar" "\$@"
+exec "\${JAVA_CMD}" --enable-native-access=ALL-UNNAMED -jar "\${DIST_DIR}/tdb-server.jar" "\$@"
 EOF
-chmod +x "${PREFIX}/bin/tinydb-server"
+chmod +x "${PREFIX}/bin/tdb-server"
 
 LINKED_PATHS=()
 link_commands() {
     local target_dir="$1"
-    ln -sf "${PREFIX}/bin/tinydb" "${target_dir}/tinydb"
-    ln -sf "${PREFIX}/bin/tinydb-server" "${target_dir}/tinydb-server"
-    LINKED_PATHS+=("${target_dir}/tinydb" "${target_dir}/tinydb-server")
+    ln -sf "${PREFIX}/bin/tdb" "${target_dir}/tdb"
+    ln -sf "${PREFIX}/bin/tdb-server" "${target_dir}/tdb-server"
+    LINKED_PATHS+=("${target_dir}/tdb" "${target_dir}/tdb-server")
 }
 
 mkdir -p "${BIN_DIR}"
@@ -239,11 +239,21 @@ for sys_bin in "/opt/homebrew/bin" "/usr/local/bin"; do
     fi
 done
 
+if [[ -f "${PREFIX}/share/man/man1/tdb.1" ]]; then
+    mkdir -p "${HOME}/.local/share/man/man1"
+    ln -sf "${PREFIX}/share/man/man1/tdb.1" "${HOME}/.local/share/man/man1/tdb.1"
+    for sys_man in "/opt/homebrew/share/man/man1" "/usr/local/share/man/man1"; do
+        if [[ -d "${sys_man}" && -w "${sys_man}" ]]; then
+            ln -sf "${PREFIX}/share/man/man1/tdb.1" "${sys_man}/tdb.1"
+        fi
+    done
+fi
+
 hash -r 2>/dev/null || true
 
 PATH_HINT=""
-RESOLVED_TINYDB="$(command -v tinydb 2>/dev/null || true)"
-if [[ -z "${RESOLVED_TINYDB}" ]]; then
+RESOLVED_TDB="$(command -v tdb 2>/dev/null || true)"
+if [[ -z "${RESOLVED_TDB}" ]]; then
     SHELL_RC=""
     case "${SHELL:-}" in
         */zsh)
@@ -278,15 +288,15 @@ if [[ -z "${RESOLVED_TINYDB}" ]]; then
         if [[ "${ALREADY_IN_RC}" -eq 0 ]]; then
             {
                 echo ""
-                echo "# Added by TinyDB installer"
+                echo "# Added by TDB installer"
                 echo "export PATH=\"${BIN_DIR}:\$PATH\""
             } >> "${SHELL_RC}"
             PATH_HINT="Added ${BIN_DIR} to PATH in ${SHELL_RC}.
-Run 'source ${SHELL_RC}' (or open a new terminal) before running 'tinydb'.
+Run 'source ${SHELL_RC}' (or open a new terminal) before running 'tdb'.
 "
         else
             PATH_HINT="${BIN_DIR} is configured in ${SHELL_RC}, but not in your current shell PATH.
-Run 'source ${SHELL_RC}' (or open a new terminal) before running 'tinydb'.
+Run 'source ${SHELL_RC}' (or open a new terminal) before running 'tdb'.
 "
         fi
     else
@@ -311,13 +321,13 @@ is_port_listening() {
 }
 
 if [[ "${START_SERVER}" -eq 1 ]]; then
-    STATE_DIR="${TINYDB_AUTH_DIR:-${HOME}/.tinydb}"
-    LOG_FILE="${STATE_DIR}/tinydb-server.log"
-    PID_FILE="${STATE_DIR}/tinydb-server.pid"
+    STATE_DIR="${TDB_AUTH_DIR:-${HOME}/.tdb}"
+    LOG_FILE="${STATE_DIR}/tdb-server.log"
+    PID_FILE="${STATE_DIR}/tdb-server.pid"
     mkdir -p "${STATE_DIR}" "$(dirname "${SERVER_DB}")"
     SERVER_DB="$(cd "$(dirname "${SERVER_DB}")" && pwd)/$(basename "${SERVER_DB}")"
 
-    echo "==> Starting TinyDBServer on ${SERVER_HOST}:${SERVER_PORT}..."
+    echo "==> Starting TdbServer on ${SERVER_HOST}:${SERVER_PORT}..."
 
     if [[ -f "${PID_FILE}" ]]; then
         OLD_PID="$(cat "${PID_FILE}" 2>/dev/null || true)"
@@ -331,19 +341,19 @@ if [[ "${START_SERVER}" -eq 1 ]]; then
     SERVICE_MODE="background"
     if [[ "${OS_NAME}" == "Darwin" ]] && command -v launchctl >/dev/null 2>&1 && launchctl print "gui/$(id -u)" >/dev/null 2>&1; then
         PLIST_DIR="${HOME}/Library/LaunchAgents"
-        PLIST_PATH="${PLIST_DIR}/io.tinydb.server.plist"
+        PLIST_PATH="${PLIST_DIR}/io.tdb.server.plist"
         mkdir -p "${PLIST_DIR}"
-        launchctl bootout "gui/$(id -u)/io.tinydb.server" >/dev/null 2>&1 || true
+        launchctl bootout "gui/$(id -u)/io.tdb.server" >/dev/null 2>&1 || true
         cat > "${PLIST_PATH}" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>io.tinydb.server</string>
+    <string>io.tdb.server</string>
     <key>ProgramArguments</key>
     <array>
-        <string>${PREFIX}/bin/tinydb-server</string>
+        <string>${PREFIX}/bin/tdb-server</string>
         <string>--db</string>
         <string>${SERVER_DB}</string>
         <string>--host</string>
@@ -363,23 +373,23 @@ if [[ "${START_SERVER}" -eq 1 ]]; then
 </plist>
 EOF
         if launchctl bootstrap "gui/$(id -u)" "${PLIST_PATH}" >/dev/null 2>&1; then
-            launchctl kickstart -k "gui/$(id -u)/io.tinydb.server" >/dev/null 2>&1 || true
+            launchctl kickstart -k "gui/$(id -u)/io.tdb.server" >/dev/null 2>&1 || true
             SERVICE_MODE="launchd (${PLIST_PATH})"
         else
-            nohup "${PREFIX}/bin/tinydb-server" --db "${SERVER_DB}" --host "${SERVER_HOST}" --port "${SERVER_PORT}" >> "${LOG_FILE}" 2>&1 </dev/null &
+            nohup "${PREFIX}/bin/tdb-server" --db "${SERVER_DB}" --host "${SERVER_HOST}" --port "${SERVER_PORT}" >> "${LOG_FILE}" 2>&1 </dev/null &
             echo $! > "${PID_FILE}"
         fi
     elif [[ "${OS_NAME}" == "Linux" ]] && command -v systemctl >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
         UNIT_DIR="${HOME}/.config/systemd/user"
-        UNIT_PATH="${UNIT_DIR}/tinydb-server.service"
+        UNIT_PATH="${UNIT_DIR}/tdb-server.service"
         mkdir -p "${UNIT_DIR}"
         cat > "${UNIT_PATH}" <<EOF
 [Unit]
-Description=TinyDB TCP Server
+Description=TDB TCP Server
 After=network.target
 
 [Service]
-ExecStart=${PREFIX}/bin/tinydb-server --db ${SERVER_DB} --host ${SERVER_HOST} --port ${SERVER_PORT}
+ExecStart=${PREFIX}/bin/tdb-server --db ${SERVER_DB} --host ${SERVER_HOST} --port ${SERVER_PORT}
 Restart=on-failure
 StandardOutput=append:${LOG_FILE}
 StandardError=append:${LOG_FILE}
@@ -388,11 +398,11 @@ StandardError=append:${LOG_FILE}
 WantedBy=default.target
 EOF
         systemctl --user daemon-reload
-        systemctl --user enable --now tinydb-server.service >/dev/null 2>&1 || true
-        systemctl --user restart tinydb-server.service
+        systemctl --user enable --now tdb-server.service >/dev/null 2>&1 || true
+        systemctl --user restart tdb-server.service
         SERVICE_MODE="systemd --user (${UNIT_PATH})"
     else
-        nohup "${PREFIX}/bin/tinydb-server" --db "${SERVER_DB}" --host "${SERVER_HOST}" --port "${SERVER_PORT}" >> "${LOG_FILE}" 2>&1 </dev/null &
+        nohup "${PREFIX}/bin/tdb-server" --db "${SERVER_DB}" --host "${SERVER_HOST}" --port "${SERVER_PORT}" >> "${LOG_FILE}" 2>&1 </dev/null &
         echo $! > "${PID_FILE}"
     fi
 
@@ -406,18 +416,18 @@ EOF
     done
 
     if [[ "${SERVER_READY}" -eq 1 ]]; then
-        SERVER_STATUS_MSG="TinyDBServer status:
+        SERVER_STATUS_MSG="TdbServer status:
   Running on ${SERVER_HOST}:${SERVER_PORT} (db=${SERVER_DB})
   Managed by: ${SERVICE_MODE}
   Logs: ${LOG_FILE}
 "
     else
-        echo "Warning: TinyDBServer did not become reachable on port ${SERVER_PORT} within 5s." >&2
+        echo "Warning: TdbServer did not become reachable on port ${SERVER_PORT} within 5s." >&2
         if [[ -f "${LOG_FILE}" ]]; then
             echo "--- Last log lines (${LOG_FILE}) ---" >&2
             tail -n 20 "${LOG_FILE}" >&2 || true
         fi
-        SERVER_STATUS_MSG="TinyDBServer status:
+        SERVER_STATUS_MSG="TdbServer status:
   Failed to confirm listener on port ${SERVER_PORT}. Check logs at ${LOG_FILE}.
 "
     fi
@@ -434,15 +444,15 @@ cat <<EOF
 Installation complete!
 
 Installed files in ${PREFIX}:
-  ${PREFIX}/tinydb-server.jar
+  ${PREFIX}/tdb-server.jar
   ${PREFIX}/lib/${LIB_NAME}
-  ${PREFIX}/bin/tinydb-server
-  ${PREFIX}/bin/tinydb
+  ${PREFIX}/bin/tdb-server
+  ${PREFIX}/bin/tdb
 Linked commands:
 ${LINKED_SUMMARY}
-${SERVER_STATUS_MSG}${PATH_HINT}Start the TinyDB TCP server manually:
-  tinydb-server --db mydb.db --host 0.0.0.0 --port 9090
+${SERVER_STATUS_MSG}${PATH_HINT}Start the TDB TCP server manually:
+  tdb-server --db mydb.db --host 0.0.0.0 --port 9090
 
-Start the TinyDB CLI:
-  tinydb --db mydb.db
+Start the TDB CLI:
+  tdb --db mydb.db
 EOF

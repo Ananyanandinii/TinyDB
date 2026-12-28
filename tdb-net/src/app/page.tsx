@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { TinyDBLogo } from "@/components/TinyDBLogo";
+import { TdbLogo } from "@/components/TdbLogo";
 import { UserMenu } from "@/components/UserMenu";
 import {
   buildApiHeaders,
@@ -95,17 +95,17 @@ const PREPARED_BENCHMARKS = [
 ];
 
 const SPECS = [
-  { label: "Engine & Native ABI", value: "C++23 · libtinydb · Java 25 FFM" },
+  { label: "Engine & Native ABI", value: "C++23 · libtdb · Java 25 FFM" },
   { label: "Concurrency & Isolation", value: "MVCC · Cahill SSI · 2PC · Schema Latch" },
   { label: "Wire Protocols", value: "TCP :9090 · TLS 1.3 · PG Wire (--pg-port)" },
   { label: "Page & Buffer Pool", value: "4 KB Slotted · Sharded ARC/Clock · mmap" },
   { label: "Durability & Checksums", value: "ARIES 3-Phase · Slice-by-8 CRC32 · Group Commit" },
   { label: "Encryption & RBAC", value: "AES-256-GCM (TDBE/TWE1) · PBKDF2 Users" },
   { label: "SQL Surface", value: "11 Types · Joins · Views · Windows · FTS" },
-  { label: "Studio & Footprint", value: "Next.js 15 · jlink JRE · tinydb serve" },
+  { label: "Studio & Footprint", value: "Next.js 15 · jlink JRE · tdb serve" },
 ];
 
-const SERVER_CMD = "./tinydb serve sample.db --port 9090";
+const SERVER_CMD = "./tdb serve sample.db --port 9090";
 
 export default function LandingPage() {
   const [copiedHeroCmd, setCopiedHeroCmd] = useState(false);
@@ -202,7 +202,7 @@ export default function LandingPage() {
             }}
           >
             <div className="flex min-w-0 items-center gap-2">
-              <TinyDBLogo size={22} />
+              <TdbLogo size={22} />
               <span className="truncate text-[13px] font-semibold tracking-tight">Tdb Net</span>
             </div>
 
@@ -300,14 +300,14 @@ export default function LandingPage() {
                 </div>
 
                 <h1 className="m-0 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] sm:text-[40px]">
-                  Inspect, Query, and Debug TinyDB Over a Native Binary Wire.
+                  Inspect, Query, and Debug TDB Over a Native Binary Wire.
                 </h1>
 
                 <p
                   className="m-0 max-w-[540px] text-[14px] leading-relaxed"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  A Next.js 15 SQL workbench paired with TinyDB&apos;s sharded C++23 engine — MVCC + SSI + 2PC
+                  A Next.js 15 SQL workbench paired with TDB&apos;s sharded C++23 engine — MVCC + SSI + 2PC
                   transactions, cost-based DP joins, vectorized execution, 11 SQL types, views, triggers, BM25
                   full-text search, and encrypted single-file storage over TCP{" "}
                   <code className="font-mono text-[12.5px]">:9090</code>.
@@ -406,7 +406,7 @@ export default function LandingPage() {
                 </h2>
               </div>
               <p className="m-0 max-w-[460px] text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-                Built for TinyDB&apos;s expanded SQL dialect, persistent views, triggers, full-text search, RBAC, and
+                Built for TDB&apos;s expanded SQL dialect, persistent views, triggers, full-text search, RBAC, and
                 streaming binary TCP protocol.
               </p>
             </div>
@@ -469,7 +469,7 @@ export default function LandingPage() {
                 </h2>
               </div>
               <span className="font-mono text-[11px]" style={{ color: "var(--text-muted)" }}>
-                tinydb_bench · Release -O3 · 512-frame pool · sync_on_commit = false · Apple Silicon
+                tdb_bench · Release -O3 · 512-frame pool · sync_on_commit = false · Apple Silicon
               </span>
             </div>
 
@@ -614,8 +614,8 @@ export default function LandingPage() {
           <section className="tdb-bento-card flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div className="space-y-1">
               <h2 className="m-0 text-[18px] font-semibold tracking-[-0.02em]">
-                Ready to connect to <code className="font-mono">tinydb-server</code> or{" "}
-                <code className="font-mono">tinydb serve</code>?
+                Ready to connect to <code className="font-mono">tdb-server</code> or{" "}
+                <code className="font-mono">tdb serve</code>?
               </h2>
               <p className="m-0 text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
                 Start the TLS 1.3 TCP wire server on port 9090 (or optional PG wire via{" "}
@@ -658,11 +658,11 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <TinyDBLogo size={20} />
+                  <TdbLogo size={20} />
                   <span className="text-[13px] font-semibold">Tdb Net</span>
                 </div>
                 <p className="m-0 text-[12px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                  Next.js 15 SQL workbench, cloud-synced studio, and encrypted binary TCP wire bridge for the TinyDB
+                  Next.js 15 SQL workbench, cloud-synced studio, and encrypted binary TCP wire bridge for the TDB
                   C++23 relational database engine.
                 </p>
               </div>
@@ -718,9 +718,9 @@ export default function LandingPage() {
                   Runtime
                 </div>
                 <div className="space-y-1 font-mono text-[11px]" style={{ color: "var(--text-secondary)" }}>
-                  <div>Core: C++23 (libtinydb)</div>
+                  <div>Core: C++23 (libtdb)</div>
                   <div>Bridge: Java 25 FFM · TLS 1.3 :9090</div>
-                  <div>Native: tinydb serve · PG wire</div>
+                  <div>Native: tdb serve · PG wire</div>
                   <div>Security: AES-256-GCM · PBKDF2 RBAC</div>
                 </div>
               </div>
@@ -733,7 +733,7 @@ export default function LandingPage() {
                 color: "var(--text-muted)",
               }}
             >
-              <span>Tdb Net · TinyDB Relational Database Engine (99 C++ / 33 Java tests)</span>
+              <span>Tdb Net · TDB Relational Database Engine (99 C++ / 33 Java tests)</span>
               <a
                 href="#top"
                 className="inline-flex items-center gap-1 font-mono text-[11px] no-underline hover:underline"

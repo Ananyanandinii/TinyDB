@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
-import { TinyDBLogo } from "./TinyDBLogo";
+import { TdbLogo } from "./TdbLogo";
 import { UserMenu } from "./UserMenu";
 import {
   DEFAULT_USER_SETTINGS,
@@ -519,7 +519,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
       const saved = await saveBlobToLocalMachine(
         blob,
         suggested,
-        "TinyDB Database File",
+        "TDB Database File",
         "application/octet-stream",
         ".db"
       );
@@ -1364,7 +1364,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
             className="mr-1 flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] px-1.5 py-1 transition-colors hover:bg-[var(--bg-hover)] sm:mr-2"
             title="Return to Dashboard"
           >
-            <TinyDBLogo size={18} />
+            <TdbLogo size={18} />
             <span className="hidden text-[12.5px] font-semibold tracking-tight sm:inline">
               Tdb Net
             </span>
@@ -2089,7 +2089,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
           <span className="hidden sm:inline" style={{ color: "var(--text-muted)" }}>
             ·
           </span>
-          <span className="hidden sm:inline">TinyDB C++23 / FFM</span>
+          <span className="hidden sm:inline">TDB C++23 / FFM</span>
           {statusNote !== "Ready" && (
             <>
               <span style={{ color: "var(--text-muted)" }}>·</span>
@@ -2396,7 +2396,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
                   type="text"
                   value={saveAsPath}
                   onChange={(e) => setSaveAsPath(e.target.value)}
-                  placeholder="~/.tinydb/my_project.db"
+                  placeholder="~/.tdb/my_project.db"
                   className="tdb-input w-full font-mono"
                 />
                 <p className="mt-1.5 text-[11px]" style={{ color: "var(--text-muted)" }}>
@@ -2463,7 +2463,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
             <form onSubmit={handleCreateParentUserSubmit} className="space-y-3 p-4">
               <p className="m-0 text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
                 Adds a server/device-level user to{" "}
-                <code>{session.hosted ? "this device's master.auth" : "~/.tinydb/master.auth"}</code>.
+                <code>{session.hosted ? "this device's master.auth" : "~/.tdb/master.auth"}</code>.
               </p>
               <div>
                 <label
@@ -2599,13 +2599,13 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
                   </strong>
                 </span>
                 <span className="text-[10.5px]" style={{ color: "var(--text-muted)" }}>
-                  Table: __tinydb_users
+                  Table: __tdb_users
                 </span>
               </div>
 
               {loadingDbUsers ? (
                 <div className="py-4 text-center font-mono text-[12px]" style={{ color: "var(--text-muted)" }}>
-                  Loading users from __tinydb_users...
+                  Loading users from __tdb_users...
                 </div>
               ) : dbUsersList.length === 0 ? (
                 <div
@@ -2802,7 +2802,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
             </div>
             <form onSubmit={handleCreateDbUserSubmit} className="space-y-3 p-4">
               <p className="m-0 text-[11.5px]" style={{ color: "var(--text-secondary)" }}>
-                Stores a scoped user inside <code>__tinydb_users</code> for{" "}
+                Stores a scoped user inside <code>__tdb_users</code> for{" "}
                 <code>{basenameOfPath(session.activeDb)}</code>.
               </p>
               <div>
@@ -3099,7 +3099,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
                   Signed in: <strong>{session.user}</strong> ({session.role})
                 </span>
                 <span className="text-[10.5px]" style={{ color: "var(--text-muted)" }}>
-                  {session.hosted ? "device master.auth" : "~/.tinydb/master.auth"}
+                  {session.hosted ? "device master.auth" : "~/.tdb/master.auth"}
                 </span>
               </div>
 
@@ -3277,7 +3277,7 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
                 borderBottom: "1px solid var(--border)",
               }}
             >
-              <span className="text-[12px] font-semibold">TinyDB SQL Reference</span>
+              <span className="text-[12px] font-semibold">TDB SQL Reference</span>
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
@@ -3325,16 +3325,16 @@ export function Workbench({ session, onSessionChange, onLogout }: WorkbenchProps
             </div>
             <div className="space-y-3 p-4 text-[12px]">
               <div className="flex items-center gap-2.5">
-                <TinyDBLogo size={32} className="rounded-[7px]" />
+                <TdbLogo size={32} className="rounded-[7px]" />
                 <div>
                   <div className="font-semibold">Tdb Net</div>
                   <div className="font-mono text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    TinyDB C++23 Relational Engine
+                    TDB C++23 Relational Engine
                   </div>
                 </div>
               </div>
               <div style={{ color: "var(--text-secondary)" }}>
-                Desktop SQL workbench for TinyDB over the binary TCP wire protocol (port 9090),
+                Desktop SQL workbench for TDB over the binary TCP wire protocol (port 9090),
                 compatible with localhost and Cloud Run deployments.
               </div>
             </div>

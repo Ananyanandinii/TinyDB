@@ -15,7 +15,7 @@ import {
   Network,
 } from "lucide-react";
 import { ThemeToggleButton } from "@/components/ThemeProvider";
-import { TinyDBLogo } from "@/components/TinyDBLogo";
+import { TdbLogo } from "@/components/TdbLogo";
 import {
   buildApiHeaders,
   loadSavedTarget,
@@ -163,7 +163,7 @@ export default function InstallPage() {
         }}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <TinyDBLogo size={18} />
+          <TdbLogo size={18} />
           <span className="text-[12.5px] font-semibold">Tdb Net</span>
           <span
             className="hidden truncate font-mono text-[11px] md:inline"
@@ -201,8 +201,8 @@ export default function InstallPage() {
             </div>
             <p className="m-0 text-[12.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
               <strong>You do not need to build or install anything</strong> to use{" "}
-              <code>tinydb-net</code> in your browser. The hosted web workbench already runs a
-              bundled <code>tinydb-server</code> on <code>127.0.0.1:9090</code> inside the server
+              <code>tdb-net</code> in your browser. The hosted web workbench already runs a
+              bundled <code>tdb-server</code> on <code>127.0.0.1:9090</code> inside the server
               container.
             </p>
             <ol
@@ -242,7 +242,7 @@ export default function InstallPage() {
               <ModeTag tone="web">Web &amp; Local</ModeTag>
             </div>
             <p className="mt-1 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-              Verify that <code>tinydb-server</code> is reachable (keep{" "}
+              Verify that <code>tdb-server</code> is reachable (keep{" "}
               <code>127.0.0.1:9090</code> for the built-in web server or a local server, or test an
               external TCP tunnel address).
             </p>
@@ -295,20 +295,20 @@ export default function InstallPage() {
               <div className="flex items-center gap-2">
                 <Laptop className="h-4 w-4" style={{ color: "var(--text-secondary)" }} />
                 <h2 className="m-0 text-[14px] font-semibold">
-                  Installing TinyDB (tdb CLI &amp; Server) on Your Local Machine
+                  Installing TDB (tdb CLI &amp; Server) on Your Local Machine
                 </h2>
               </div>
               <ModeTag tone="local">Local Machine Only · Optional</ModeTag>
             </div>
             <p className="m-0 text-[12px]" style={{ color: "var(--text-secondary)" }}>
               Skip this entire section if you only want the web workbench. Follow these steps if you
-              want the native <code>tdb</code> CLI, <code>libtinydb</code> shared library, or a
-              local <code>tinydb-server</code> running directly on your own macOS/Linux machine
+              want the native <code>tdb</code> CLI, <code>libtdb</code> shared library, or a
+              local <code>tdb-server</code> running directly on your own macOS/Linux machine
               (requires C++23 compiler, CMake, Java 25+, and Maven).
             </p>
 
             <CommandBlock
-              label="Quick Install — Build tdb CLI + libtinydb + tinydb-server"
+              label="Quick Install — Build tdb CLI + libtdb + tdb-server"
               command={`git clone https://github.com/Daksh-1208/TinyDB.git
 cd TinyDB
 ./install.sh`}
@@ -320,10 +320,10 @@ cd TinyDB
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 
-# 2. Build & start tinydb-server on port 9090
-mvn -f tinydb-net/pom.xml package -DskipTests
-./tinydb-net/bin/tinydb-server.sh \\
-  --db ~/.tinydb/default.db \\
+# 2. Build & start tdb-server on port 9090
+mvn -f tdb-java/pom.xml package -DskipTests
+./tdb-java/bin/tdb-server.sh \\
+  --db ~/.tdb/default.db \\
   --host 127.0.0.1 \\
   --port 9090`}
             />
@@ -341,8 +341,8 @@ mvn -f tinydb-net/pom.xml package -DskipTests
               <ModeTag tone="advanced">Advanced · Optional</ModeTag>
             </div>
             <p className="m-0 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-              Only needed if you run <code>tinydb-server</code> locally on your laptop and want the
-              hosted <code>tinydb-net</code> web UI to query your local files directly without
+              Only needed if you run <code>tdb-server</code> locally on your laptop and want the
+              hosted <code>tdb-net</code> web UI to query your local files directly without
               uploading them. Start <code>ngrok</code> or <code>bore</code>, then paste the
               forwarding <code>host:port</code> into <strong>Server Target</strong> on the Login
               screen:

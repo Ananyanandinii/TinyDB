@@ -6,7 +6,9 @@ export const SESSION_COOKIE_NAME = "__session";
 const SESSION_COOKIE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 const DEFAULT_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "vlyxir-96a0b";
 const DEFAULT_STORAGE_BUCKET =
-  process.env.TINYDB_STORAGE_BUCKET || "vlyxir-96a0b.firebasestorage.app";
+  process.env.TDB_STORAGE_BUCKET ||
+  process.env.TINYDB_STORAGE_BUCKET ||
+  "vlyxir-96a0b.firebasestorage.app";
 
 export interface VerifiedGoogleUser {
   uid: string;

@@ -1,4 +1,4 @@
-#include "tinydb/server/wire_server.hpp"
+#include "tdb/server/wire_server.hpp"
 
 #include <algorithm>
 #include <array>
@@ -24,10 +24,10 @@
 #include <unistd.h>
 #endif
 
-#include "tinydb/common/auth.hpp"
-#include "tinydb/common/types.hpp"
+#include "tdb/common/auth.hpp"
+#include "tdb/common/types.hpp"
 
-namespace tinydb::server {
+namespace tdb::server {
 namespace {
 
 inline constexpr uint8_t kWireMagic = 0x54;
@@ -948,11 +948,11 @@ void WireServer::handle_client(int client_fd)
 
         default:
             (void)send_error(client_fd, ErrorCode::InvalidArgument,
-                             "Unsupported opcode in native tinydb serve");
+                             "Unsupported opcode in native tdb serve");
             break;
         }
     next_frame:;
     }
 }
 
-} // namespace tinydb::server
+} // namespace tdb::server

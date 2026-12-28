@@ -16,11 +16,11 @@ const VALID_ROLES = new Set(["admin", "editor", "viewer", "parent_superuser"]);
 const CREATABLE_ROLES = new Set(["admin", "editor", "viewer"]);
 
 export function isHostedBuiltInTarget(host: string, port: number): boolean {
-  if (process.env.TINYDB_HOSTED !== "true") {
+  if (process.env.TDB_HOSTED !== "true") {
     return false;
   }
   const normalizedHost = host.trim().toLowerCase();
-  const builtInPort = Number(process.env.TINYDB_PORT || 9090);
+  const builtInPort = Number(process.env.TDB_PORT || 9090);
   return (
     (normalizedHost === "127.0.0.1" || normalizedHost === "localhost") &&
     port === builtInPort
@@ -28,11 +28,11 @@ export function isHostedBuiltInTarget(host: string, port: number): boolean {
 }
 
 export function resolveAuthBaseDir(): string {
-  const envDir = process.env.TINYDB_AUTH_DIR?.trim();
+  const envDir = process.env.TDB_AUTH_DIR?.trim();
   if (envDir) {
     return path.resolve(envDir);
   }
-  return path.join(os.homedir(), ".tinydb");
+  return path.join(os.homedir(), ".tdb");
 }
 
 export function sanitizeDeviceId(raw: string | null | undefined): string | null {

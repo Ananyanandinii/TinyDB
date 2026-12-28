@@ -4,7 +4,7 @@ import { resolveAuthBaseDir } from "./device-auth";
 import { getAdminBucket } from "./firebase-admin";
 import type { DbFileEntry } from "./types";
 
-const CLOUD_PREFIX = "tinydb/users";
+const CLOUD_PREFIX = process.env.TDB_CLOUD_PREFIX?.trim() || "tinydb/users";
 
 export function sanitizeUid(uid: string): string {
   const cleaned = uid.trim();

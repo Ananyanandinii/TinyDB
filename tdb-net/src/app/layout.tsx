@@ -16,8 +16,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tdb Net — TinyDB Workbench",
-  description: "Classic desktop-style SQL database workbench for TinyDB over TCP port 9090.",
+  title: "Tdb Net — TDB Workbench",
+  description: "Classic desktop-style SQL database workbench for TDB over TCP port 9090.",
   icons: {
     icon: [
       { url: "/logo.png", type: "image/png", sizes: "256x256" },

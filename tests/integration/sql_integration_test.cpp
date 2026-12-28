@@ -17,18 +17,18 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/database.hpp"
-#include "tinydb/index/bplus_tree.hpp"
-#include "tinydb/server/wire_server.hpp"
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/database.hpp"
+#include "tdb/index/bplus_tree.hpp"
+#include "tdb/server/wire_server.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-using namespace tinydb;
+using namespace tdb;
 
 namespace {
 
 std::filesystem::path temp_db_path(const std::string& name)
 {
-    auto p = std::filesystem::temp_directory_path() / ("tinydb_int_" + name + ".db");
+    auto p = std::filesystem::temp_directory_path() / ("tdb_int_" + name + ".db");
     std::filesystem::remove(p);
     std::filesystem::remove(std::filesystem::path(p.string() + ".wal"));
     return p;
@@ -785,7 +785,7 @@ TEST(SqlIntegrationTest, Phase4AnalyzeStatsAndHistograms)
         ASSERT_TRUE(db.execute("ROLLBACK;").has_value());
     }
 
-    // Reopen and verify stats loaded from __tinydb_stats.
+    // Reopen and verify stats loaded from __tdb_stats.
     {
         auto db_res = Database::open(path);
         ASSERT_TRUE(db_res.has_value()) << db_res.error().message;
@@ -1222,7 +1222,7 @@ TEST(SqlIntegration, Phase7VacuumFullShrinksEncryptedAndPlaintextFileSize)
         auto& db = **db_res;
         auto admin_sess = db.create_session();
 
-        // Create a user so __tinydb_users must survive VACUUM FULL.
+        // Create a user so __tdb_users must survive VACUUM FULL.
         ASSERT_TRUE(
             db.upsert_user(*admin_sess, "alice", "s3cr3t", UserRole::Viewer, {}).has_value());
         ASSERT_TRUE(

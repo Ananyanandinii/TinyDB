@@ -6,11 +6,11 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/common/serializer.hpp"
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/common/serializer.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-using namespace tinydb;
-using namespace tinydb::storage;
+using namespace tdb;
+using namespace tdb::storage;
 
 namespace {
 

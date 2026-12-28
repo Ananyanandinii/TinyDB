@@ -21,15 +21,15 @@
 #include <cstdlib>
 #include <thread>
 
-#include "tinydb/cli/pg_proxy.hpp"
-#include "tinydb/cli/remote_client.hpp"
-#include "tinydb/database.hpp"
-#include "tinydb/server/wire_server.hpp"
-#include "tinydb/version.hpp"
+#include "tdb/cli/pg_proxy.hpp"
+#include "tdb/cli/remote_client.hpp"
+#include "tdb/database.hpp"
+#include "tdb/server/wire_server.hpp"
+#include "tdb/version.hpp"
 
 namespace {
 
-using namespace tinydb;
+using namespace tdb;
 
 std::string trim(std::string_view sv)
 {
@@ -212,6 +212,22 @@ void execute_remote_repl_sql(RemoteReplState& remote, std::string_view sql)
         }
     }
     print_remote_query_result(res);
+}
+
+void print_remote_table_schema(const cli::RemoteTableInfo& t)
+{
+    std::vector<std::vector<std::string>> rows;
+    rows.reserve(t.columns.size());
+    for (const auto& c : t.columns) {
+        std::string key_info;
+        if (c.primary_key) {
+            key_info = "PRIMARY KEY";
+        } else if (c.indexed) {
+            key_info = "INDEX";
+        }
+        rows.push_back({c.name, c.type, c.nullable ? "YES" : "NO", key_info});
+    }
+    print_table({"column", "type", "nullable", "key"}, rows, {false, false, false, false});
 }
 
 bool handle_remote_dot_command(RemoteReplState& remote, std::string_view raw_line)
@@ -482,17 +498,17 @@ void print_schema(const TableInfo& t)
 
 void print_cli_help()
 {
-    std::cout << "TinyDB " << tinydb::version() << " - Embedded ACID SQL Database Engine\n\n"
+    std::cout << "TDB " << tdb::version() << " - Embedded ACID SQL Database Engine\n\n"
               << "Usage:\n"
-              << "  tinydb [--db <path>] [--user <name>] [--password <pass>] [--exec \"<sql>\"] "
+              << "  tdb [--db <path>] [--user <name>] [--password <pass>] [--exec \"<sql>\"] "
                  "[--version] [--help]\n"
-              << "  tinydb serve <db_path> [--host 127.0.0.1] [--port 9090] "
+              << "  tdb serve <db_path> [--host 127.0.0.1] [--port 9090] "
                  "[--max-connections 64] [--encryption-key-env <ENV>]\n"
-              << "  tinydb login [--url https://tinydb-net.web.app] [--token <pat>]\n"
-              << "  tinydb connect <db-name> [--url <url>] [--token <pat>] [--exec \"<sql>\"]\n"
-              << "  tinydb proxy <db-name> [--listen 127.0.0.1:5433] [--url <url>] [--token <pat>]\n\n"
+              << "  tdb login [--url https://tdb-studio.web.app] [--token <pat>]\n"
+              << "  tdb connect <db-name> [--url <url>] [--token <pat>] [--exec \"<sql>\"]\n"
+              << "  tdb proxy <db-name> [--listen 127.0.0.1:5433] [--url <url>] [--token <pat>]\n\n"
               << "Options:\n"
-              << "  --db <path>        Database file path (default: tinydb.db)\n"
+              << "  --db <path>        Database file path (default: tdb.db)\n"
               << "  --user <name>      Username for authentication\n"
               << "  --password <pass>  Password for authentication\n"
               << "  --exec \"<sql>\"     Execute SQL statement(s) non-interactively and exit\n"
@@ -507,19 +523,19 @@ void print_repl_help()
               << "  .schema [table]            Show DDL schema for one table or all tables\n"
               << "  .checkpoint                Flush dirty pages and checkpoint WAL (admin, local)\n"
               << "  .stats                     Display storage and buffer pool statistics (local)\n"
-              << "  .ping                      Ping the remote TinyDB server (remote)\n"
+              << "  .ping                      Ping the remote TDB server (remote)\n"
               << "  .dbs                       List remote databases available to your token (remote)\n"
               << "  .tdb-user <u> <p> <role>   Create or update a global parent user (tdb only)\n"
               << "  .tdb-switch <u> <p>        Switch to a global parent user\n"
               << "  .help                      Show this help message\n"
-              << "  .exit / .quit              Exit TinyDB cleanly\n\n"
+              << "  .exit / .quit              Exit TDB cleanly\n\n"
               << "Slash-commands:\n"
               << "  /clear (/cls)              Clear the terminal screen\n"
               << "  /connect-local <path>      Connect or switch to a local database file\n"
-              << "  /connect-remote <db-name>  Connect to a remote database (requires tinydb login)\n"
+              << "  /connect-remote <db-name>  Connect to a remote database (requires tdb login)\n"
               << "  /disconnect-remote         Disconnect remote DB and return to local database\n"
               << "  /list-remote               List all databases on the remote Tdb Net web app\n"
-              << "  /savedb <name>             Save temp tinydb.db as <name>.db (or rename DB)\n"
+              << "  /savedb <name>             Save temp tdb.db as <name>.db (or rename DB)\n"
               << "  /desc <table> (/describe)  Show columns, types, constraints, and indexes\n"
               << "  /indexes [table] (/idx)    List B+ Tree indexes for one or all tables\n"
               << "  /count [table]             Show row counts for one or all tables\n"
@@ -537,7 +553,7 @@ void print_repl_help()
               << "  /switch-user <u> <p>       Switch to another user account\n"
               << "  /whoami                    Show current authenticated user and role\n"
               << "  /help (/?)                 Show this help message\n"
-              << "  /exit / /quit              Exit TinyDB cleanly\n\n"
+              << "  /exit / /quit              Exit TDB cleanly\n\n"
               << "Terminate SQL statements with ';'. Multi-line SQL is supported.\n";
 }
 
@@ -670,7 +686,7 @@ bool perform_startup_auth(Session& session, const std::optional<std::string>& cl
     if (!auth::master_user_exists()) {
         while (true) {
             std::string pw;
-            if (!read_password_masked("tinydb > set a password for tdb: ", pw)) {
+            if (!read_password_masked("tdb > set a password for tdb: ", pw)) {
                 std::cerr << "Error: Master password setup aborted.\n";
                 return false;
             }
@@ -690,7 +706,7 @@ bool perform_startup_auth(Session& session, const std::optional<std::string>& cl
                           << "]: " << auth_res.error().message << "\n";
                 return false;
             }
-            std::cout << "tinydb > password set\n";
+            std::cout << "tdb > password set\n";
             return true;
         }
     }
@@ -912,7 +928,7 @@ std::string make_repl_prompt(const std::filesystem::path& db_path, std::string_v
                              bool in_transaction, const RemoteReplState* remote = nullptr)
 {
     if (remote != nullptr && remote->active) {
-        return "tinydb [remote] (" + remote->db_name + ", " +
+        return "tdb [remote] (" + remote->db_name + ", " +
                (remote->role.empty() ? "remote" : remote->role) +
                (remote->in_transaction ? ")* > " : ") > ");
     }
@@ -923,7 +939,7 @@ std::string make_repl_prompt(const std::filesystem::path& db_path, std::string_v
     if (name.empty()) {
         name = db_path.string();
     }
-    return "tinydb (" + name + ", " + std::string(username) +
+    return "tdb (" + name + ", " + std::string(username) +
            (in_transaction ? ")* > " : ") > ");
 }
 
@@ -1053,7 +1069,7 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
     if (cmd == "/list-remote") {
         const auto creds = cli::load_credentials();
         if (!creds.has_value()) {
-            std::cerr << "Error: Not logged in. Run 'tinydb login' with your PAT first.\n";
+            std::cerr << "Error: Not logged in. Run 'tdb login' with your PAT first.\n";
             return true;
         }
         cli::RemoteClient client(creds->url, creds->token);
@@ -1090,7 +1106,7 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
         }
         const auto creds = cli::load_credentials();
         if (!creds.has_value()) {
-            std::cerr << "Error: Not logged in. Run 'tinydb login' with your PAT first.\n";
+            std::cerr << "Error: Not logged in. Run 'tdb login' with your PAT first.\n";
             return true;
         }
         if (!opts.remote.active && session.in_transaction()) {
@@ -1257,7 +1273,7 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
             return true;
         }
 
-        const bool is_temp_db = (db_path.filename() == "tinydb.db");
+        const bool is_temp_db = (db_path.filename() == "tdb.db");
         if (!is_temp_db) {
             std::cout << "rename (y/n): " << std::flush;
             std::string answer;
@@ -1361,6 +1377,26 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
             std::cerr << "Usage: /desc <table>\n";
             return true;
         }
+        if (opts.remote.active) {
+            cli::RemoteClient client(opts.remote.url, opts.remote.token);
+            const auto sc = client.schema(opts.remote.db_name, opts.remote.session_id);
+            if (!sc.session_id.empty()) {
+                opts.remote.session_id = sc.session_id;
+            }
+            if (!sc.ok) {
+                std::cerr << "Error: " << sc.error << "\n";
+                return true;
+            }
+            const std::string target_lc = auth::to_lower_ascii(target);
+            for (const auto& t : sc.tables) {
+                if (auth::to_lower_ascii(t.name) == target_lc) {
+                    print_remote_table_schema(t);
+                    return true;
+                }
+            }
+            std::cerr << "Error: Table '" << target << "' not found\n";
+            return true;
+        }
         if (!check_table_scope(session, target)) {
             return true;
         }
@@ -1390,6 +1426,39 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
     if (cmd == "/indexes" || cmd == "/idx") {
         std::string target;
         iss >> target;
+        if (opts.remote.active) {
+            cli::RemoteClient client(opts.remote.url, opts.remote.token);
+            const auto sc = client.schema(opts.remote.db_name, opts.remote.session_id);
+            if (!sc.session_id.empty()) {
+                opts.remote.session_id = sc.session_id;
+            }
+            if (!sc.ok) {
+                std::cerr << "Error: " << sc.error << "\n";
+                return true;
+            }
+            const std::string target_lc = auth::to_lower_ascii(target);
+            bool matched_table = target.empty();
+            std::vector<std::vector<std::string>> rows;
+            for (const auto& t : sc.tables) {
+                if (!target.empty() && auth::to_lower_ascii(t.name) != target_lc) {
+                    continue;
+                }
+                matched_table = true;
+                for (const auto& c : t.columns) {
+                    if (c.primary_key || c.indexed) {
+                        rows.push_back({t.name, c.name, c.type, c.primary_key ? "PK" : "INDEX"});
+                    }
+                }
+            }
+            if (!matched_table) {
+                std::cerr << "Error: Table '" << target << "' not found\n";
+            } else if (rows.empty()) {
+                std::cout << "(no indexes)\n";
+            } else {
+                print_table({"table", "column", "type", "key"}, rows, {false, false, false, false});
+            }
+            return true;
+        }
         std::vector<std::string> tables;
         if (!target.empty()) {
             if (!check_table_scope(session, target)) {
@@ -1461,6 +1530,56 @@ bool handle_slash_command(std::unique_ptr<Database>& db_ptr,
     if (cmd == "/count") {
         std::string target;
         iss >> target;
+        if (opts.remote.active) {
+            cli::RemoteClient client(opts.remote.url, opts.remote.token);
+            const auto sc = client.schema(opts.remote.db_name, opts.remote.session_id);
+            if (!sc.session_id.empty()) {
+                opts.remote.session_id = sc.session_id;
+            }
+            if (!sc.ok) {
+                std::cerr << "Error: " << sc.error << "\n";
+                return true;
+            }
+            std::vector<std::string> remote_tables;
+            if (!target.empty()) {
+                const std::string target_lc = auth::to_lower_ascii(target);
+                bool found = false;
+                for (const auto& t : sc.tables) {
+                    if (auth::to_lower_ascii(t.name) == target_lc) {
+                        remote_tables.push_back(t.name);
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    std::cerr << "Error: Table '" << target << "' not found\n";
+                    return true;
+                }
+            } else {
+                for (const auto& t : sc.tables) {
+                    remote_tables.push_back(t.name);
+                }
+            }
+            if (remote_tables.empty()) {
+                std::cout << "(no tables)\n";
+                return true;
+            }
+            std::vector<std::vector<std::string>> rows;
+            for (const auto& tname : remote_tables) {
+                const auto res = client.query(opts.remote.db_name, "SELECT COUNT(*) FROM " + tname + ";", {}, opts.remote.session_id);
+                if (!res.session_id.empty()) {
+                    opts.remote.session_id = res.session_id;
+                }
+                if (!res.ok) {
+                    std::cerr << "Error: " << res.error << "\n";
+                    return true;
+                }
+                const std::string cnt = (!res.cells.empty() && !res.cells[0].empty()) ? res.cells[0][0].text : "0";
+                rows.push_back({tname, cnt});
+            }
+            print_table({"table", "rows"}, rows, {false, true});
+            return true;
+        }
         std::vector<std::string> tables;
         if (!target.empty()) {
             if (!check_table_scope(session, target)) {
@@ -2213,7 +2332,7 @@ std::optional<std::string> read_interactive_statement(std::string_view first_pro
 
 int run_remote_login(int argc, char* argv[])
 {
-    std::string url = "https://tinydb-net.web.app";
+    std::string url = "https://tdb-studio.web.app";
     std::string token;
     for (int i = 2; i < argc; ++i) {
         const std::string_view arg = argv[i];
@@ -2264,7 +2383,7 @@ int run_remote_login(int argc, char* argv[])
 int run_remote_connect(int argc, char* argv[])
 {
     if (argc < 3 || std::string_view(argv[2]) == "--help" || std::string_view(argv[2]) == "-h") {
-        std::cout << "Usage: tinydb connect <db-name> [--url <url>] [--token <pat>] [--exec \"<sql>\"]\n";
+        std::cout << "Usage: tdb connect <db-name> [--url <url>] [--token <pat>] [--exec \"<sql>\"]\n";
         return argc < 3 ? 1 : 0;
     }
     const std::string db_name = argv[2];
@@ -2297,7 +2416,7 @@ int run_remote_connect(int argc, char* argv[])
         }
     }
     if (url.empty() || token.empty()) {
-        std::cerr << "Error: Missing credentials. Run 'tinydb login' or pass --url and --token.\n";
+        std::cerr << "Error: Missing credentials. Run 'tdb login' or pass --url and --token.\n";
         return 1;
     }
 
@@ -2317,7 +2436,7 @@ int run_remote_connect(int argc, char* argv[])
 
     std::string line;
     while (true) {
-        std::cout << "tinydb[cloud:" << db_name << "]> " << std::flush;
+        std::cout << "tdb[cloud:" << db_name << "]> " << std::flush;
         if (!std::getline(std::cin, line)) {
             std::cout << "\n";
             break;
@@ -2330,7 +2449,7 @@ int run_remote_connect(int argc, char* argv[])
             break;
         }
         if (cmd == ".help") {
-            std::cout << "Remote commands: .tables, .schema [table], .dbs, .ping, .exit / .quit\n";
+            std::cout << "Remote commands: .tables, .schema [table], /desc <table>, .dbs, .ping, .exit / .quit\n";
             continue;
         }
         if (cmd == ".ping") {
@@ -2352,6 +2471,31 @@ int run_remote_connect(int argc, char* argv[])
                     rows.push_back({d.name, std::to_string(d.size_bytes)});
                 }
                 print_table({"database", "size_bytes"}, rows, {false, true});
+            }
+            continue;
+        }
+        if (cmd.rfind("/desc ", 0) == 0 || cmd.rfind("/describe ", 0) == 0) {
+            const std::size_t sp = cmd.find(' ');
+            const std::string target = trim(std::string_view(cmd).substr(sp + 1));
+            const auto sc = client.schema(db_name, session_id);
+            if (!sc.session_id.empty()) {
+                session_id = sc.session_id;
+            }
+            if (!sc.ok) {
+                std::cerr << "Error: " << sc.error << "\n";
+                continue;
+            }
+            const std::string target_lc = auth::to_lower_ascii(target);
+            bool found = false;
+            for (const auto& t : sc.tables) {
+                if (auth::to_lower_ascii(t.name) == target_lc) {
+                    print_remote_table_schema(t);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                std::cerr << "Error: Table '" << target << "' not found\n";
             }
             continue;
         }
@@ -2405,7 +2549,7 @@ int run_remote_connect(int argc, char* argv[])
 int run_remote_proxy(int argc, char* argv[])
 {
     if (argc < 3 || std::string_view(argv[2]) == "--help" || std::string_view(argv[2]) == "-h") {
-        std::cout << "Usage: tinydb proxy <db-name> [--listen 127.0.0.1:5433] [--url <url>] [--token <pat>]\n";
+        std::cout << "Usage: tdb proxy <db-name> [--listen 127.0.0.1:5433] [--url <url>] [--token <pat>]\n";
         return argc < 3 ? 1 : 0;
     }
 
@@ -2443,7 +2587,7 @@ int run_remote_proxy(int argc, char* argv[])
         }
     }
     if (cfg.remote_url.empty() || cfg.bearer_token.empty()) {
-        std::cerr << "Error: Missing credentials. Run 'tinydb login' or pass --url and --token.\n";
+        std::cerr << "Error: Missing credentials. Run 'tdb login' or pass --url and --token.\n";
         return 1;
     }
 
@@ -2460,7 +2604,7 @@ int run_remote_proxy(int argc, char* argv[])
 #if !defined(_WIN32)
     std::signal(SIGTERM, [](int) { g_proxy_stop.store(true); });
 #endif
-    std::cout << "TinyDB Cloud Proxy listening on postgresql://" << cfg.listen_host << ":"
+    std::cout << "TDB Cloud Proxy listening on postgresql://" << cfg.listen_host << ":"
               << proxy.bound_port() << "/" << cfg.db_name << "\n"
               << "Connect with DBeaver, DataGrip, psql, or psycopg (SSL: disabled, auth: trust).\n"
               << std::flush;
@@ -2484,7 +2628,7 @@ int main(int argc, char* argv[])
     }
     if (argc >= 2 && std::string_view(argv[1]) == "serve") {
         if (argc < 3) {
-            std::cerr << "Usage: tinydb serve <db_path> [--host 127.0.0.1] [--port 9090] "
+            std::cerr << "Usage: tdb serve <db_path> [--host 127.0.0.1] [--port 9090] "
                          "[--max-connections 64] [--encryption-key-env <ENV>]\n";
             return 1;
         }
@@ -2538,7 +2682,7 @@ int main(int argc, char* argv[])
 #if !defined(_WIN32)
         std::signal(SIGTERM, [](int) { g_stop_requested.store(true); });
 #endif
-        std::cout << "TinyDB native server listening on " << srv_cfg.host << ":"
+        std::cout << "TDB native server listening on " << srv_cfg.host << ":"
                   << wire_server.bound_port() << " (db=" << serve_db.string() << ")\n"
                   << std::flush;
         while (!g_stop_requested.load()) {
@@ -2548,7 +2692,7 @@ int main(int argc, char* argv[])
         return 0;
     }
 
-    std::filesystem::path db_path = "tinydb.db";
+    std::filesystem::path db_path = "tdb.db";
     std::optional<std::string> exec_sql;
     std::optional<std::string> cli_user;
     std::optional<std::string> cli_password;
@@ -2556,7 +2700,7 @@ int main(int argc, char* argv[])
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg = argv[i];
         if (arg == "--version" || arg == "-v") {
-            std::cout << "TinyDB " << tinydb::version() << "\n";
+            std::cout << "TDB " << tdb::version() << "\n";
             return 0;
         }
         if (arg == "--help" || arg == "-h") {
@@ -2632,7 +2776,7 @@ int main(int argc, char* argv[])
     }
 
     // Interactive REPL mode
-    std::cout << "TinyDB " << tinydb::version() << " (" << db_path.string() << ")\n"
+    std::cout << "TDB " << tdb::version() << " (" << db_path.string() << ")\n"
               << "Enter SQL terminated by ';', '.help' for dot-commands, or '/help' for slash-commands.\n";
 
     std::vector<std::string> history;

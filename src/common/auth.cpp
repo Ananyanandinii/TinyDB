@@ -1,4 +1,4 @@
-#include "tinydb/common/auth.hpp"
+#include "tdb/common/auth.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -14,9 +14,9 @@
 #include <unistd.h>
 #endif
 
-#include "tinydb/common/crypto.hpp"
+#include "tdb/common/crypto.hpp"
 
-namespace tinydb {
+namespace tdb {
 
 bool AuthPrincipal::can_access_table(std::string_view table_name) const
 {
@@ -80,20 +80,20 @@ std::optional<UserRole> parse_user_role(std::string_view role_str)
 
 std::filesystem::path resolve_auth_dir()
 {
-    if (const char* env_dir = std::getenv("TINYDB_AUTH_DIR");
+    if (const char* env_dir = std::getenv("TDB_AUTH_DIR");
         env_dir != nullptr && env_dir[0] != '\0') {
         return std::filesystem::path(env_dir);
     }
     if (const char* home = std::getenv("HOME"); home != nullptr && home[0] != '\0') {
-        return std::filesystem::path(home) / ".tinydb";
+        return std::filesystem::path(home) / ".tdb";
     }
 #if defined(_WIN32)
     if (const char* profile = std::getenv("USERPROFILE");
         profile != nullptr && profile[0] != '\0') {
-        return std::filesystem::path(profile) / ".tinydb";
+        return std::filesystem::path(profile) / ".tdb";
     }
 #endif
-    return std::filesystem::current_path() / ".tinydb";
+    return std::filesystem::current_path() / ".tdb";
 }
 
 std::filesystem::path master_auth_path()
@@ -716,4 +716,4 @@ std::vector<std::string> parse_allowed_tables(std::string_view encoded)
 
 } // namespace auth
 
-} // namespace tinydb
+} // namespace tdb

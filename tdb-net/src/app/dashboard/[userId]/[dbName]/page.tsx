@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Workbench } from "@/components/Workbench";
-import { TinyDBLogo } from "@/components/TinyDBLogo";
+import { TdbLogo } from "@/components/TdbLogo";
 import {
   buildApiHeaders,
   buildDbWorkbenchRoute,
@@ -196,9 +196,9 @@ export default function DatabaseWorkbenchPage() {
         await fetch("/api/auth/logout", {
           method: "POST",
           headers: {
-            "x-tinydb-session": session.sessionId,
-            "x-tinydb-host": session.host,
-            "x-tinydb-port": String(session.port),
+            "x-tdb-session": session.sessionId,
+            "x-tdb-host": session.host,
+            "x-tdb-port": String(session.port),
           },
         });
       } catch {
@@ -217,7 +217,7 @@ export default function DatabaseWorkbenchPage() {
         className="flex h-full flex-col items-center justify-center gap-3 font-mono text-[12px]"
         style={{ backgroundColor: "var(--bg-frame)", color: "var(--text-secondary)" }}
       >
-        <TinyDBLogo size={32} className="rounded-[8px]" />
+        <TdbLogo size={32} className="rounded-[8px]" />
         <span>Opening {routeDbName}.db...</span>
       </div>
     );

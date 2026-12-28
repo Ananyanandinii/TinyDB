@@ -1,6 +1,6 @@
-# TinyDB
+# TDB
 
-TinyDB is a portable, single-file, ACID-compliant relational database engine written from scratch in **C++23** with **zero external runtime dependencies**—combining PostgreSQL-grade transactions (MVCC + true SSI + 2PC), built-in PBKDF2 RBAC + AES-256-GCM encryption, vectorized analytics, BM25 full-text search, a native binary TCP server (`tinydb serve`), a Java 25 FFM multi-DB server with TLS 1.3 / JDBC / PostgreSQL wire compatibility (`tinydb-net`), and a Next.js 15 web studio (`tdb-net`).
+TDB is a portable, single-file, ACID-compliant relational database engine written from scratch in **C++23** with **zero external runtime dependencies**—combining PostgreSQL-grade transactions (MVCC + true SSI + 2PC), built-in PBKDF2 RBAC + AES-256-GCM encryption, vectorized analytics, BM25 full-text search, a native binary TCP server (`tdb serve`), a Java 25 FFM multi-DB server with TLS 1.3 / JDBC / PostgreSQL wire compatibility (`tdb-net`), and a Next.js 15 web studio (`tdb-net`).
 
 See [docs/architecture.md](docs/architecture.md) for engine architecture, [USP.md](USP.md) for the competitive analysis, and [CONTEXT.md](CONTEXT.md) for the Phase 1–9 engineering changelog.
 
@@ -9,15 +9,15 @@ See [docs/architecture.md](docs/architecture.md) for engine architecture, [USP.m
 - **Sharded Storage Engine & Encryption at Rest**: 4 KB slotted heap pages with overflow chains (no 4 KB row cap), persistent free-page reclamation (`DB_FORMAT_VERSION = 2`), WAL-logged `VACUUM` + file-shrinking `VACUUM FULL`, disk-boundary Slice-by-8 CRC32 page checksums, **16-shard cache-line-aligned `BufferPool`** (`ARC` default + `Clock`, open-addressing `FlatPageTable`, 8-entry thread-local read cache, optional POSIX/Win32 `mmap`), cross-platform POSIX + Win32 `DiskManager` (including shared `read_only` opens), and optional zero-dep **AES-256-GCM** encryption at rest (`TDBE` `.db` / `TWE1` `.wal`).
 - **PostgreSQL-Grade Transactions & ARIES Recovery**: Fine-grained `schema_latch_` + per-session `session_mutex_` concurrency, row-level MVCC (`xmin`/`xmax` chains), Cahill-style **Serializable Snapshot Isolation (SSI)** catching write skew, crash-surviving **Two-Phase Commit (2PC)** (`PREPARE TRANSACTION`, `COMMIT PREPARED`, `ROLLBACK PREPARED`), nested `SAVEPOINT`s, Intent Lock Manager with Wait-For Graph deadlock detection, physiological B+ Tree WAL (~75 B/op), dual 256 KiB group-commit WAL buffers (`fdatasync`), and 3-phase ARIES CLR recovery with WAL-free clean-close portability.
 - **In-Place B+ Trees & BM25 Full-Text Search**: `PACKED_FIXED` (14 B leaf / 18 B internal) and zero-alloc `SLOTTED` pages with composite `(key, RID)` separators, shared index latches, descending range scans, `IndexOnlyScan`, and inverted `FULLTEXT` BM25 indexes (`MATCH(col, 'query')`).
-- **Cost-Based Optimizer & Hybrid Execution**: `ANALYZE` + `__tinydb_stats` equi-depth histograms, System-R bitmask DP join ordering, index-order `LIMIT` pushdown, `work_mem` external merge sort, compiled plan cache + 64-entry LRU parse cache, zero-copy `next_into()` OLTP executors, **1,024-row vectorized `ColumnBatch`** scan/filter/`GROUP BY`, and pull-based streaming cursors.
+- **Cost-Based Optimizer & Hybrid Execution**: `ANALYZE` + `__tdb_stats` equi-depth histograms, System-R bitmask DP join ordering, index-order `LIMIT` pushdown, `work_mem` external merge sort, compiled plan cache + 64-entry LRU parse cache, zero-copy `next_into()` OLTP executors, **1,024-row vectorized `ColumnBatch`** scan/filter/`GROUP BY`, and pull-based streaming cursors.
 - **Rich SQL Surface (11 Data Types)**: `INT64`, `DOUBLE`, `VARCHAR`, `BOOL`, `BLOB`, `TIMESTAMP`, `DATE`, `JSON`, exact 128-bit `NUMERIC(p, s)`, RFC 4122 `UUID` (`GEN_RANDOM_UUID()`), `NULL`, plus `SERIAL`/`AUTO_INCREMENT`, prepared statements (`?`/`$1`), `JOIN`s, `GROUP BY`/`HAVING`/`DISTINCT`, `WITH` CTEs, correlated/uncorrelated subqueries, `UNION`/`INTERSECT`/`EXCEPT`, persistent `VIEW`s, window functions (`OVER(...)`), row-level `TRIGGER`s, `ALTER TABLE`, composite PKs/indexes, `CHECK`, `FOREIGN KEY` (`ON DELETE CASCADE`), `ON CONFLICT`, and `RETURNING`.
-- **Built-In RBAC & End-to-End Security**: Zero-dependency PBKDF2-HMAC-SHA256 authentication (`admin`/`editor`/`viewer` + table allowlists inside hidden `__tinydb_users`), device/parent `master.auth`, and **TLS 1.3** across the binary TCP wire protocol, JDBC driver, and Next.js studio.
-- **Full-Stack Deployment**: Interactive raw-TTY CLI (`tinydb`), headless zero-JVM wire server (`tinydb serve`), Java 25 FFM virtual-thread multi-DB server (`tinydb-server` with `--pg-port` PG wire v3 and `jlink` slim JRE), full JDBC driver (`PreparedStatement`, batch, `getGeneratedKeys`, `DatabaseMetaData`, streamed `ResultSet`), and the **Tdb Net** browser studio (`https://tinydb-net.web.app`).
+- **Built-In RBAC & End-to-End Security**: Zero-dependency PBKDF2-HMAC-SHA256 authentication (`admin`/`editor`/`viewer` + table allowlists inside hidden `__tdb_users`), device/parent `master.auth`, and **TLS 1.3** across the binary TCP wire protocol, JDBC driver, and Next.js studio.
+- **Full-Stack Deployment**: Interactive raw-TTY CLI (`tdb`), headless zero-JVM wire server (`tdb serve`), Java 25 FFM virtual-thread multi-DB server (`tdb-server` with `--pg-port` PG wire v3 and `jlink` slim JRE), full JDBC driver (`PreparedStatement`, batch, `getGeneratedKeys`, `DatabaseMetaData`, streamed `ResultSet`), and the **Tdb Net** browser studio (`https://tdb-studio.web.app`).
 
 ## Requirements
 
 - **C++23 core**: CMake 3.24+, Clang 17+ / Apple Clang 16+ / GCC 13+ / MSVC (Win32), Ninja or Make (GoogleTest fetched automatically when `BUILD_TESTING=ON`).
-- **TinyDB-Net (optional)**: Java 25+ JDK, Maven 3.9+.
+- **TDB-Net (optional)**: Java 25+ JDK, Maven 3.9+.
 - **Tdb Net web studio (optional)**: Node.js 22+.
 
 ## Build & Test
@@ -42,7 +42,7 @@ ctest --preset sanitizers
 Build and test the Java 25 server & JDBC modules:
 
 ```sh
-mvn -B -f tinydb-net/pom.xml clean test
+mvn -B -f tdb-java/pom.xml clean test
 ```
 
 Type-check the Next.js 15 studio:
@@ -54,22 +54,22 @@ Type-check the Next.js 15 studio:
 ## CLI & Native Server Usage
 
 ```sh
-# Launch interactive REPL (default database: tinydb.db)
-./build/release/tinydb --db demo.db
+# Launch interactive REPL (default database: tdb.db)
+./build/release/tdb --db demo.db
 
 # One-shot SQL execution
-./build/release/tinydb --db demo.db --exec "CREATE TABLE users (id SERIAL PRIMARY KEY, name VARCHAR(64) NOT NULL, balance NUMERIC(12,2));"
-./build/release/tinydb --db demo.db --exec "INSERT INTO users (name, balance) VALUES ('Alice', 120.50), ('Bob', 75.00) RETURNING id;"
-./build/release/tinydb --db demo.db --exec "SELECT id, name, balance FROM users ORDER BY id ASC;"
+./build/release/tdb --db demo.db --exec "CREATE TABLE users (id SERIAL PRIMARY KEY, name VARCHAR(64) NOT NULL, balance NUMERIC(12,2));"
+./build/release/tdb --db demo.db --exec "INSERT INTO users (name, balance) VALUES ('Alice', 120.50), ('Bob', 75.00) RETURNING id;"
+./build/release/tdb --db demo.db --exec "SELECT id, name, balance FROM users ORDER BY id ASC;"
 
 # Run headless zero-JVM native TCP wire server
-./build/release/tinydb serve demo.db --host 127.0.0.1 --port 9090
+./build/release/tdb serve demo.db --host 127.0.0.1 --port 9090
 
 # Optional encrypted DB via env var
-TINYDB_KEY="your-secret" ./build/release/tinydb serve vault.db --port 9090 --encryption-key-env TINYDB_KEY
+TDB_KEY="your-secret" ./build/release/tdb serve vault.db --port 9090 --encryption-key-env TDB_KEY
 
 # Run sample SQL script
-./build/release/tinydb --db sample.db < examples/sample.sql
+./build/release/tdb --db sample.db < examples/sample.sql
 ```
 
 ### Key Interactive REPL Commands
@@ -83,7 +83,7 @@ TINYDB_KEY="your-secret" ./build/release/tinydb serve vault.db --port 9090 --enc
 | `.stats` | Display page count, WAL size, buffer pool hit ratio, evictions, and disk I/O |
 | `/explain <sql>` | Show cost-based query plan (`[rows=..., cost=...]`, scans, joins) |
 | `/wal` | Inspect WAL status and recovery state |
-| `/create-user` / `/switch-user` / `/alter-user` | Manage embedded RBAC users (`__tinydb_users`) |
+| `/create-user` / `/switch-user` / `/alter-user` | Manage embedded RBAC users (`__tdb_users`) |
 | `.help` | Show full REPL command reference |
 | `.exit` / `.quit` | Cleanly checkpoint, remove empty WAL, and exit |
 
@@ -131,12 +131,12 @@ COMMIT;
 
 ## Embedded C++23 API
 
-See [examples/quickstart.cpp](examples/quickstart.cpp) (`./build/release/tinydb_quickstart`):
+See [examples/quickstart.cpp](examples/quickstart.cpp) (`./build/release/tdb_quickstart`):
 
 ```cpp
-#include "tinydb/database.hpp"
+#include "tdb/database.hpp"
 
-auto db = tinydb::Database::open("app.db");
+auto db = tdb::Database::open("app.db");
 (*db)->execute("CREATE TABLE items (id SERIAL PRIMARY KEY, name VARCHAR(64), price NUMERIC(10, 2));");
 (*db)->execute("INSERT INTO items (name, price) VALUES ('Widget', 19.95);");
 auto res = (*db)->execute("SELECT id, name, price FROM items WHERE id = 1;");
@@ -144,7 +144,7 @@ auto res = (*db)->execute("SELECT id, name, price FROM items WHERE id = 1;");
 
 ## Benchmarks
 
-Run `./build/release/tinydb_bench` (Apple Silicon, Release `-O3`, 512-frame `BufferPool`, `sync_on_commit = false`):
+Run `./build/release/tdb_bench` (Apple Silicon, Release `-O3`, 512-frame `BufferPool`, `sync_on_commit = false`):
 
 | Workload | Ops | Throughput | p50 Latency | p99 Latency |
 | :--- | ---: | ---: | ---: | ---: |
@@ -162,14 +162,14 @@ Run `./build/release/tinydb_bench` (Apple Silicon, Release `-O3`, 512-frame `Buf
 
 Verification: **99/99 C++ tests**, **33/33 Java Maven tests**, **0 Next.js TypeScript errors**.
 
-## TinyDB-Net (Java 25 Server, TLS 1.3, PG Wire & JDBC)
+## TDB-Net (Java 25 Server, TLS 1.3, PG Wire & JDBC)
 
-`tinydb-net` provides a multi-database virtual-thread server powered by Java 25 Foreign Function & Memory (FFM, `TINYDB_ABI_VERSION = 5`) with zero JNI boilerplate:
+`tdb-net` provides a multi-database virtual-thread server powered by Java 25 Foreign Function & Memory (FFM, `TDB_ABI_VERSION = 5`) with zero JNI boilerplate:
 
 ```bash
 # Run multi-DB server with TLS 1.3 and optional PostgreSQL wire v3 listener
 java --enable-native-access=ALL-UNNAMED \
-  -jar tinydb-net/tinydb-server/target/tinydb-server-0.1.0-SNAPSHOT.jar \
+  -jar tdb-java/tdb-server/target/tdb-server-0.1.0-SNAPSHOT.jar \
   --db ./app.db --host 127.0.0.1 --port 9090 --pg-port 5433 \
   --tls-cert cert.pem --tls-key key.pem --require-tls
 ```
@@ -177,7 +177,7 @@ java --enable-native-access=ALL-UNNAMED \
 JDBC connection (`PreparedStatement`, batching, `getGeneratedKeys()`, `DatabaseMetaData`, streamed `ResultSet`, TLS 1.3):
 
 ```java
-String url = "jdbc:tinydb://127.0.0.1:9090/app.db?user=tdb&password=secret&ssl=true&fetchSize=500";
+String url = "jdbc:tdb://127.0.0.1:9090/app.db?user=tdb&password=secret&ssl=true&fetchSize=500";
 try (Connection conn = DriverManager.getConnection(url);
      PreparedStatement ps = conn.prepareStatement("SELECT id, name FROM items WHERE id = ?")) {
     ps.setLong(1, 1L);
@@ -190,7 +190,7 @@ try (Connection conn = DriverManager.getConnection(url);
 ## Project Layout
 
 ```text
-include/tinydb/
+include/tdb/
   database.hpp, c_api.h, version.hpp
   common/       types.hpp, status.hpp, config.hpp, serializer.hpp, crypto.hpp, auth.hpp
   storage/      disk_manager.hpp, slotted_page.hpp, arc_replacer.hpp, buffer_pool.hpp
@@ -200,7 +200,7 @@ include/tinydb/
                 optimizer.hpp, executor.hpp, vectorized.hpp
   server/       wire_server.hpp
 src/            Corresponding C++23 implementations
-tinydb-net/     Java 25 FFM bridge, binary protocol, multi-DB TLS 1.3 server, PG wire, JDBC
+tdb-java/     Java 25 FFM bridge, binary protocol, multi-DB TLS 1.3 server, PG wire, JDBC
 tdb-net/        Next.js 15 / React 19 SQL studio, CLI-parity terminal, Cloud Storage sync
 tests/          unit/, integration/, recovery/ GoogleTest suites (99 tests)
 benchmarks/     bench_main.cpp (OLTP, concurrent, prepared, and vectorized benchmarks)

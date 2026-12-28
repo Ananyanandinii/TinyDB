@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyPatFromRequest } from "@/lib/pat-auth";
 import { runOneShot } from "@/lib/session-pool";
-import { buildPingFrame } from "@/lib/tinydb-wire";
+import { buildPingFrame } from "@/lib/tdb-wire";
 import { resolveV1Target, unauthorizedPatResponse } from "@/lib/v1-session";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     });
   } catch (err) {
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : "TinyDB server unreachable." },
+      { ok: false, error: err instanceof Error ? err.message : "TDB server unreachable." },
       { status: 503 }
     );
   }

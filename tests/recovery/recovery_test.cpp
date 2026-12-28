@@ -4,17 +4,17 @@
 
 #include <gtest/gtest.h>
 
-#include "tinydb/database.hpp"
-#include "tinydb/index/bplus_tree.hpp"
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/database.hpp"
+#include "tdb/index/bplus_tree.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-using namespace tinydb;
+using namespace tdb;
 
 namespace {
 
 std::filesystem::path temp_db_path(const std::string& name)
 {
-    auto p = std::filesystem::temp_directory_path() / ("tinydb_rec_" + name + ".db");
+    auto p = std::filesystem::temp_directory_path() / ("tdb_rec_" + name + ".db");
     std::filesystem::remove(p);
     std::filesystem::remove(std::filesystem::path(p.string() + ".wal"));
     return p;

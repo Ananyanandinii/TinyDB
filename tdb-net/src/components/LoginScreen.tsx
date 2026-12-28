@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { RefreshCw, Terminal, AlertCircle, CheckCircle2 } from "lucide-react";
-import { TinyDBLogo } from "./TinyDBLogo";
+import { TdbLogo } from "./TdbLogo";
 import { UserMenu } from "./UserMenu";
 import {
   buildApiHeaders,
@@ -192,7 +192,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         setError("Google sign-in popup was closed before completing.");
       } else if (msg.includes("auth/unauthorized-domain")) {
         setError(
-          "This domain is not yet authorized in Firebase Authentication (add tinydb-net.web.app under Authentication → Settings → Authorized domains)."
+          "This domain is not yet authorized in Firebase Authentication (add tdb-studio.web.app under Authentication → Settings → Authorized domains)."
         );
       } else {
         setError(msg);
@@ -277,7 +277,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         hosted: Boolean(data.hosted),
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to connect to TinyDB server.");
+      setError(err instanceof Error ? err.message : "Unable to connect to TDB server.");
     } finally {
       setSubmitting(false);
     }
@@ -297,13 +297,13 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         }}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <TinyDBLogo size={18} />
+          <TdbLogo size={18} />
           <span className="text-[12.5px] font-semibold tracking-tight">Tdb Net</span>
           <span
             className="hidden font-mono text-[11px] sm:inline"
             style={{ color: "var(--text-muted)" }}
           >
-            TinyDB Workbench
+            TDB Workbench
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -332,7 +332,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 ? "Sign in to Tdb Net"
                 : isFirstTimeSetup
                   ? "Create Master Password"
-                  : "Connect to TinyDB Server"}
+                  : "Connect to TDB Server"}
             </span>
             <span className="font-mono text-[11px]" style={{ color: "var(--text-muted)" }}>
               {authMode.hosted
@@ -429,7 +429,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
               </div>
               <p className="mt-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
                 Keep <code>127.0.0.1:9090</code> for the built-in web server (or local{" "}
-                <code>tinydb-server</code>), or enter an external TCP tunnel address.
+                <code>tdb-server</code>), or enter an external TCP tunnel address.
               </p>
             </div>
 
@@ -469,7 +469,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                   }}
                 >
                   <div className="font-semibold" style={{ color: "var(--text-primary)" }}>
-                    Access your TinyDB databases from anywhere
+                    Access your TDB databases from anywhere
                   </div>
                   <p className="mt-1 mb-0 text-[11.5px] leading-relaxed">
                     Sign in with Google to sign directly into your private{" "}
@@ -593,7 +593,7 @@ export function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 
                 {!isFirstTimeSetup && (
                   <p className="mt-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
-                    Authenticates against ~/.tinydb/master.auth on the target server.
+                    Authenticates against ~/.tdb/master.auth on the target server.
                   </p>
                 )}
 

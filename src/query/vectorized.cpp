@@ -1,4 +1,4 @@
-#include "tinydb/query/vectorized.hpp"
+#include "tdb/query/vectorized.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -8,11 +8,11 @@
 #include <string>
 #include <unordered_map>
 
-#include "tinydb/common/config.hpp"
-#include "tinydb/storage/slotted_page.hpp"
-#include "tinydb/transaction/mvcc.hpp"
+#include "tdb/common/config.hpp"
+#include "tdb/storage/slotted_page.hpp"
+#include "tdb/transaction/mvcc.hpp"
 
-namespace tinydb::query {
+namespace tdb::query {
 
 void ColumnVector::reset(DataType t, std::size_t cap)
 {
@@ -964,4 +964,4 @@ std::optional<Result<QueryResult>> try_execute_vectorized(
     return Result<QueryResult>(std::move(res));
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

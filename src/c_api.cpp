@@ -1,4 +1,4 @@
-#include "tinydb/c_api.h"
+#include "tdb/c_api.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -13,25 +13,25 @@
 #include <string_view>
 #include <variant>
 
-#include "tinydb/common/status.hpp"
-#include "tinydb/common/types.hpp"
-#include "tinydb/database.hpp"
+#include "tdb/common/status.hpp"
+#include "tdb/common/types.hpp"
+#include "tdb/database.hpp"
 
-struct tinydb_handle {
-    std::shared_ptr<tinydb::Database> db;
+struct tdb_handle {
+    std::shared_ptr<tdb::Database> db;
 };
 
-struct tinydb_session {
-    std::shared_ptr<tinydb::Database> db;
-    std::unique_ptr<tinydb::Session> session;
+struct tdb_session {
+    std::shared_ptr<tdb::Database> db;
+    std::unique_ptr<tdb::Session> session;
 };
 
-struct tinydb_cursor {
-    std::shared_ptr<tinydb::Database> db;
-    tinydb::Session* session{nullptr};
+struct tdb_cursor {
+    std::shared_ptr<tdb::Database> db;
+    tdb::Session* session{nullptr};
     uint64_t cursor_id{0};
     std::vector<std::string> columns;
-    std::vector<tinydb::Tuple> pending_rows;
+    std::vector<tdb::Tuple> pending_rows;
     std::size_t pending_pos{0};
     bool backend_has_more{false};
     bool used_index{false};
@@ -42,61 +42,61 @@ struct tinydb_cursor {
 namespace {
 
 static_assert(sizeof(void*) == 8 && sizeof(size_t) == 8,
-              "TinyDB C ABI layout assertions assume 64-bit pointers and size_t");
+              "TDB C ABI layout assertions assume 64-bit pointers and size_t");
 
-static_assert(sizeof(tinydb_cell_t) == 40, "Unexpected sizeof(tinydb_cell_t)");
-static_assert(alignof(tinydb_cell_t) == 8, "Unexpected alignof(tinydb_cell_t)");
-static_assert(offsetof(tinydb_cell_t, int_val) == 0, "Unexpected offsetof(int_val)");
-static_assert(offsetof(tinydb_cell_t, double_val) == 8, "Unexpected offsetof(double_val)");
-static_assert(offsetof(tinydb_cell_t, str_val) == 16, "Unexpected offsetof(str_val)");
-static_assert(offsetof(tinydb_cell_t, str_len) == 24, "Unexpected offsetof(str_len)");
-static_assert(offsetof(tinydb_cell_t, type) == 32, "Unexpected offsetof(type)");
-static_assert(offsetof(tinydb_cell_t, bool_val) == 33, "Unexpected offsetof(bool_val)");
-static_assert(offsetof(tinydb_cell_t, _pad) == 34, "Unexpected offsetof(_pad)");
+static_assert(sizeof(tdb_cell_t) == 40, "Unexpected sizeof(tdb_cell_t)");
+static_assert(alignof(tdb_cell_t) == 8, "Unexpected alignof(tdb_cell_t)");
+static_assert(offsetof(tdb_cell_t, int_val) == 0, "Unexpected offsetof(int_val)");
+static_assert(offsetof(tdb_cell_t, double_val) == 8, "Unexpected offsetof(double_val)");
+static_assert(offsetof(tdb_cell_t, str_val) == 16, "Unexpected offsetof(str_val)");
+static_assert(offsetof(tdb_cell_t, str_len) == 24, "Unexpected offsetof(str_len)");
+static_assert(offsetof(tdb_cell_t, type) == 32, "Unexpected offsetof(type)");
+static_assert(offsetof(tdb_cell_t, bool_val) == 33, "Unexpected offsetof(bool_val)");
+static_assert(offsetof(tdb_cell_t, _pad) == 34, "Unexpected offsetof(_pad)");
 
-static_assert(sizeof(tinydb_result_t) == 72, "Unexpected sizeof(tinydb_result_t)");
-static_assert(alignof(tinydb_result_t) == 8, "Unexpected alignof(tinydb_result_t)");
-static_assert(offsetof(tinydb_result_t, message) == 0, "Unexpected offsetof(message)");
-static_assert(offsetof(tinydb_result_t, columns) == 8, "Unexpected offsetof(columns)");
-static_assert(offsetof(tinydb_result_t, cells) == 16, "Unexpected offsetof(cells)");
-static_assert(offsetof(tinydb_result_t, affected_rows) == 24, "Unexpected offsetof(affected_rows)");
-static_assert(offsetof(tinydb_result_t, elapsed_ms) == 32, "Unexpected offsetof(elapsed_ms)");
-static_assert(offsetof(tinydb_result_t, num_cols) == 40, "Unexpected offsetof(num_cols)");
-static_assert(offsetof(tinydb_result_t, num_rows) == 48, "Unexpected offsetof(num_rows)");
-static_assert(offsetof(tinydb_result_t, ok) == 56, "Unexpected offsetof(ok)");
-static_assert(offsetof(tinydb_result_t, error_code) == 60, "Unexpected offsetof(error_code)");
-static_assert(offsetof(tinydb_result_t, used_index) == 64, "Unexpected offsetof(used_index)");
-static_assert(offsetof(tinydb_result_t, _pad) == 65, "Unexpected offsetof(_pad)");
+static_assert(sizeof(tdb_result_t) == 72, "Unexpected sizeof(tdb_result_t)");
+static_assert(alignof(tdb_result_t) == 8, "Unexpected alignof(tdb_result_t)");
+static_assert(offsetof(tdb_result_t, message) == 0, "Unexpected offsetof(message)");
+static_assert(offsetof(tdb_result_t, columns) == 8, "Unexpected offsetof(columns)");
+static_assert(offsetof(tdb_result_t, cells) == 16, "Unexpected offsetof(cells)");
+static_assert(offsetof(tdb_result_t, affected_rows) == 24, "Unexpected offsetof(affected_rows)");
+static_assert(offsetof(tdb_result_t, elapsed_ms) == 32, "Unexpected offsetof(elapsed_ms)");
+static_assert(offsetof(tdb_result_t, num_cols) == 40, "Unexpected offsetof(num_cols)");
+static_assert(offsetof(tdb_result_t, num_rows) == 48, "Unexpected offsetof(num_rows)");
+static_assert(offsetof(tdb_result_t, ok) == 56, "Unexpected offsetof(ok)");
+static_assert(offsetof(tdb_result_t, error_code) == 60, "Unexpected offsetof(error_code)");
+static_assert(offsetof(tdb_result_t, used_index) == 64, "Unexpected offsetof(used_index)");
+static_assert(offsetof(tdb_result_t, _pad) == 65, "Unexpected offsetof(_pad)");
 
-static_assert(static_cast<uint8_t>(tinydb::DataType::NULL_TYPE) == TINYDB_TYPE_NULL);
-static_assert(static_cast<uint8_t>(tinydb::DataType::INT64) == TINYDB_TYPE_INT64);
-static_assert(static_cast<uint8_t>(tinydb::DataType::DOUBLE) == TINYDB_TYPE_DOUBLE);
-static_assert(static_cast<uint8_t>(tinydb::DataType::VARCHAR) == TINYDB_TYPE_VARCHAR);
-static_assert(static_cast<uint8_t>(tinydb::DataType::BOOL) == TINYDB_TYPE_BOOL);
-static_assert(static_cast<uint8_t>(tinydb::DataType::BLOB) == TINYDB_TYPE_BLOB);
-static_assert(static_cast<uint8_t>(tinydb::DataType::TIMESTAMP) == TINYDB_TYPE_TIMESTAMP);
-static_assert(static_cast<uint8_t>(tinydb::DataType::DATE) == TINYDB_TYPE_DATE);
-static_assert(static_cast<uint8_t>(tinydb::DataType::JSON) == TINYDB_TYPE_JSON);
-static_assert(static_cast<uint8_t>(tinydb::DataType::NUMERIC) == TINYDB_TYPE_NUMERIC);
-static_assert(static_cast<uint8_t>(tinydb::DataType::UUID) == TINYDB_TYPE_UUID);
+static_assert(static_cast<uint8_t>(tdb::DataType::NULL_TYPE) == TDB_TYPE_NULL);
+static_assert(static_cast<uint8_t>(tdb::DataType::INT64) == TDB_TYPE_INT64);
+static_assert(static_cast<uint8_t>(tdb::DataType::DOUBLE) == TDB_TYPE_DOUBLE);
+static_assert(static_cast<uint8_t>(tdb::DataType::VARCHAR) == TDB_TYPE_VARCHAR);
+static_assert(static_cast<uint8_t>(tdb::DataType::BOOL) == TDB_TYPE_BOOL);
+static_assert(static_cast<uint8_t>(tdb::DataType::BLOB) == TDB_TYPE_BLOB);
+static_assert(static_cast<uint8_t>(tdb::DataType::TIMESTAMP) == TDB_TYPE_TIMESTAMP);
+static_assert(static_cast<uint8_t>(tdb::DataType::DATE) == TDB_TYPE_DATE);
+static_assert(static_cast<uint8_t>(tdb::DataType::JSON) == TDB_TYPE_JSON);
+static_assert(static_cast<uint8_t>(tdb::DataType::NUMERIC) == TDB_TYPE_NUMERIC);
+static_assert(static_cast<uint8_t>(tdb::DataType::UUID) == TDB_TYPE_UUID);
 
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::IOError) == TINYDB_ERR_IO);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::CorruptPage) == TINYDB_ERR_CORRUPT_PAGE);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::OutOfMemory) == TINYDB_ERR_OUT_OF_MEMORY);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::KeyNotFound) == TINYDB_ERR_KEY_NOT_FOUND);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::DuplicateKey) == TINYDB_ERR_DUPLICATE_KEY);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::SyntaxError) == TINYDB_ERR_SYNTAX);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::SemanticError) == TINYDB_ERR_SEMANTIC);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::ConstraintViolation) ==
-              TINYDB_ERR_CONSTRAINT_VIOLATION);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::TxAborted) == TINYDB_ERR_TX_ABORTED);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::Deadlock) == TINYDB_ERR_DEADLOCK);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::SerializationFailure) ==
-              TINYDB_ERR_SERIALIZATION_FAILURE);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::InvalidArgument) ==
-              TINYDB_ERR_INVALID_ARGUMENT);
-static_assert(static_cast<int32_t>(tinydb::ErrorCode::PermissionDenied) ==
-              TINYDB_ERR_PERMISSION_DENIED);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::IOError) == TDB_ERR_IO);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::CorruptPage) == TDB_ERR_CORRUPT_PAGE);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::OutOfMemory) == TDB_ERR_OUT_OF_MEMORY);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::KeyNotFound) == TDB_ERR_KEY_NOT_FOUND);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::DuplicateKey) == TDB_ERR_DUPLICATE_KEY);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::SyntaxError) == TDB_ERR_SYNTAX);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::SemanticError) == TDB_ERR_SEMANTIC);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::ConstraintViolation) ==
+              TDB_ERR_CONSTRAINT_VIOLATION);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::TxAborted) == TDB_ERR_TX_ABORTED);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::Deadlock) == TDB_ERR_DEADLOCK);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::SerializationFailure) ==
+              TDB_ERR_SERIALIZATION_FAILURE);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::InvalidArgument) ==
+              TDB_ERR_INVALID_ARGUMENT);
+static_assert(static_cast<int32_t>(tdb::ErrorCode::PermissionDenied) ==
+              TDB_ERR_PERMISSION_DENIED);
 
 char* dup_string(std::string_view sv) noexcept
 {
@@ -121,14 +121,14 @@ void write_out_err(char** out_err, std::string_view msg) noexcept
     }
 }
 
-int32_t encode_status_error(tinydb::ErrorCode code) noexcept
+int32_t encode_status_error(tdb::ErrorCode code) noexcept
 {
     return static_cast<int32_t>(code) + 1;
 }
 
-tinydb_result_t* make_error_result(int32_t error_code, std::string_view message) noexcept
+tdb_result_t* make_error_result(int32_t error_code, std::string_view message) noexcept
 {
-    auto* res = static_cast<tinydb_result_t*>(std::calloc(1, sizeof(tinydb_result_t)));
+    auto* res = static_cast<tdb_result_t*>(std::calloc(1, sizeof(tdb_result_t)));
     if (res == nullptr) {
         return nullptr;
     }
@@ -138,7 +138,7 @@ tinydb_result_t* make_error_result(int32_t error_code, std::string_view message)
     return res;
 }
 
-tinydb_result_t* marshal_query_result(const tinydb::Result<tinydb::QueryResult>& exec_res)
+tdb_result_t* marshal_query_result(const tdb::Result<tdb::QueryResult>& exec_res)
 {
     if (!exec_res) {
         return make_error_result(static_cast<int32_t>(exec_res.error().code),
@@ -146,18 +146,18 @@ tinydb_result_t* marshal_query_result(const tinydb::Result<tinydb::QueryResult>&
     }
 
     const auto& qr = *exec_res;
-    auto* out = static_cast<tinydb_result_t*>(std::calloc(1, sizeof(tinydb_result_t)));
+    auto* out = static_cast<tdb_result_t*>(std::calloc(1, sizeof(tdb_result_t)));
     if (out == nullptr) {
         return nullptr;
     }
 
     // RAII guard ensures partial allocations are freed if an error occurs mid-copy.
     struct ResultGuard {
-        tinydb_result_t* ptr{nullptr};
+        tdb_result_t* ptr{nullptr};
         ~ResultGuard()
         {
             if (ptr != nullptr) {
-                tinydb_free_result(ptr);
+                tdb_free_result(ptr);
             }
         }
     } guard{out};
@@ -172,20 +172,20 @@ tinydb_result_t* marshal_query_result(const tinydb::Result<tinydb::QueryResult>&
 
     out->message = dup_string(qr.message);
     if (out->message == nullptr) {
-        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                  "Failed to allocate result message");
     }
 
     if (out->num_cols > 0) {
         out->columns = static_cast<const char**>(std::calloc(out->num_cols, sizeof(char*)));
         if (out->columns == nullptr) {
-            return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+            return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                      "Failed to allocate columns array");
         }
         for (size_t c = 0; c < out->num_cols; ++c) {
             out->columns[c] = dup_string(qr.columns[c]);
             if (out->columns[c] == nullptr) {
-                return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+                return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                          "Failed to allocate column name");
             }
         }
@@ -193,89 +193,89 @@ tinydb_result_t* marshal_query_result(const tinydb::Result<tinydb::QueryResult>&
 
     if (out->num_rows > 0 && out->num_cols > 0) {
         if (out->num_rows > std::numeric_limits<size_t>::max() / out->num_cols) {
-            return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+            return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                      "Result cell count overflow");
         }
         const size_t total_cells = out->num_rows * out->num_cols;
-        out->cells = static_cast<tinydb_cell_t*>(
-            std::calloc(total_cells, sizeof(tinydb_cell_t)));
+        out->cells = static_cast<tdb_cell_t*>(
+            std::calloc(total_cells, sizeof(tdb_cell_t)));
         if (out->cells == nullptr) {
-            return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+            return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                      "Failed to allocate result cells");
         }
 
         for (size_t r = 0; r < out->num_rows; ++r) {
             const auto& row = qr.rows[r];
             for (size_t c = 0; c < out->num_cols; ++c) {
-                tinydb_cell_t& cell = out->cells[r * out->num_cols + c];
+                tdb_cell_t& cell = out->cells[r * out->num_cols + c];
                 if (c >= row.size()) {
-                    cell.type = TINYDB_TYPE_NULL;
+                    cell.type = TDB_TYPE_NULL;
                     continue;
                 }
-                const tinydb::Value& val = row[c];
+                const tdb::Value& val = row[c];
                 if (std::holds_alternative<std::monostate>(val)) {
-                    cell.type = TINYDB_TYPE_NULL;
+                    cell.type = TDB_TYPE_NULL;
                 } else if (const auto* iv = std::get_if<int64_t>(&val)) {
-                    cell.type = TINYDB_TYPE_INT64;
+                    cell.type = TDB_TYPE_INT64;
                     cell.int_val = *iv;
                 } else if (const auto* dv = std::get_if<double>(&val)) {
-                    cell.type = TINYDB_TYPE_DOUBLE;
+                    cell.type = TDB_TYPE_DOUBLE;
                     cell.double_val = *dv;
                 } else if (const auto* sv = std::get_if<std::string>(&val)) {
-                    cell.type = TINYDB_TYPE_VARCHAR;
+                    cell.type = TDB_TYPE_VARCHAR;
                     cell.str_len = sv->size();
                     cell.str_val = dup_string(*sv);
                     if (cell.str_val == nullptr) {
-                        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+                        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                                  "Failed to allocate string cell");
                     }
                 } else if (const auto* bv = std::get_if<bool>(&val)) {
-                    cell.type = TINYDB_TYPE_BOOL;
+                    cell.type = TDB_TYPE_BOOL;
                     cell.bool_val = *bv ? 1u : 0u;
-                } else if (const auto* bl = std::get_if<tinydb::BlobValue>(&val)) {
-                    cell.type = TINYDB_TYPE_BLOB;
+                } else if (const auto* bl = std::get_if<tdb::BlobValue>(&val)) {
+                    cell.type = TDB_TYPE_BLOB;
                     cell.str_len = bl->data.size();
                     std::string_view blob_sv(reinterpret_cast<const char*>(bl->data.data()),
                                              bl->data.size());
                     cell.str_val = dup_string(blob_sv);
                     if (cell.str_val == nullptr) {
-                        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+                        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                                  "Failed to allocate blob cell");
                     }
-                } else if (const auto* ts = std::get_if<tinydb::TimestampValue>(&val)) {
-                    cell.type = TINYDB_TYPE_TIMESTAMP;
+                } else if (const auto* ts = std::get_if<tdb::TimestampValue>(&val)) {
+                    cell.type = TDB_TYPE_TIMESTAMP;
                     cell.int_val = ts->micros_since_epoch;
-                } else if (const auto* dt = std::get_if<tinydb::DateValue>(&val)) {
-                    cell.type = TINYDB_TYPE_DATE;
+                } else if (const auto* dt = std::get_if<tdb::DateValue>(&val)) {
+                    cell.type = TDB_TYPE_DATE;
                     cell.int_val = static_cast<int64_t>(dt->days_since_epoch);
-                } else if (const auto* jv = std::get_if<tinydb::JsonValue>(&val)) {
-                    cell.type = TINYDB_TYPE_JSON;
+                } else if (const auto* jv = std::get_if<tdb::JsonValue>(&val)) {
+                    cell.type = TDB_TYPE_JSON;
                     cell.str_len = jv->json.size();
                     cell.str_val = dup_string(jv->json);
                     if (cell.str_val == nullptr) {
-                        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+                        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                                  "Failed to allocate json cell");
                     }
-                } else if (const auto* nv = std::get_if<tinydb::NumericValue>(&val)) {
-                    cell.type = TINYDB_TYPE_NUMERIC;
-                    const std::string ns = tinydb::format_numeric(*nv);
+                } else if (const auto* nv = std::get_if<tdb::NumericValue>(&val)) {
+                    cell.type = TDB_TYPE_NUMERIC;
+                    const std::string ns = tdb::format_numeric(*nv);
                     cell.str_len = ns.size();
                     cell.str_val = dup_string(ns);
                     if (cell.str_val == nullptr) {
-                        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+                        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                                  "Failed to allocate numeric cell");
                     }
-                } else if (const auto* uv = std::get_if<tinydb::UuidValue>(&val)) {
-                    cell.type = TINYDB_TYPE_UUID;
-                    const std::string us = tinydb::format_uuid(*uv);
+                } else if (const auto* uv = std::get_if<tdb::UuidValue>(&val)) {
+                    cell.type = TDB_TYPE_UUID;
+                    const std::string us = tdb::format_uuid(*uv);
                     cell.str_len = us.size();
                     cell.str_val = dup_string(us);
                     if (cell.str_val == nullptr) {
-                        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+                        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                                  "Failed to allocate uuid cell");
                     }
                 } else {
-                    cell.type = TINYDB_TYPE_NULL;
+                    cell.type = TDB_TYPE_NULL;
                 }
             }
         }
@@ -285,39 +285,39 @@ tinydb_result_t* marshal_query_result(const tinydb::Result<tinydb::QueryResult>&
     return out;
 }
 
-tinydb::Result<std::vector<tinydb::Value>> marshal_cells_to_values(const tinydb_cell_t* params,
+tdb::Result<std::vector<tdb::Value>> marshal_cells_to_values(const tdb_cell_t* params,
                                                                    size_t num_params)
 {
-    std::vector<tinydb::Value> bound;
+    std::vector<tdb::Value> bound;
     bound.reserve(num_params);
     for (size_t i = 0; i < num_params; ++i) {
-        const tinydb_cell_t& cell = params[i];
+        const tdb_cell_t& cell = params[i];
         switch (cell.type) {
-        case TINYDB_TYPE_NULL:
+        case TDB_TYPE_NULL:
             bound.emplace_back(std::monostate{});
             break;
-        case TINYDB_TYPE_INT64:
+        case TDB_TYPE_INT64:
             bound.emplace_back(cell.int_val);
             break;
-        case TINYDB_TYPE_DOUBLE:
+        case TDB_TYPE_DOUBLE:
             bound.emplace_back(cell.double_val);
             break;
-        case TINYDB_TYPE_VARCHAR:
+        case TDB_TYPE_VARCHAR:
             if (cell.str_len > 0 && cell.str_val == nullptr) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "VARCHAR param has NULL str_val with non-zero length");
             }
             bound.emplace_back(std::string(cell.str_val ? cell.str_val : "", cell.str_len));
             break;
-        case TINYDB_TYPE_BOOL:
+        case TDB_TYPE_BOOL:
             bound.emplace_back(cell.bool_val != 0u);
             break;
-        case TINYDB_TYPE_BLOB: {
+        case TDB_TYPE_BLOB: {
             if (cell.str_len > 0 && cell.str_val == nullptr) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "BLOB param has NULL str_val with non-zero length");
             }
-            tinydb::BlobValue b;
+            tdb::BlobValue b;
             if (cell.str_len > 0) {
                 const auto* raw = reinterpret_cast<const uint8_t*>(cell.str_val);
                 b.data.assign(raw, raw + cell.str_len);
@@ -325,55 +325,55 @@ tinydb::Result<std::vector<tinydb::Value>> marshal_cells_to_values(const tinydb_
             bound.emplace_back(std::move(b));
             break;
         }
-        case TINYDB_TYPE_TIMESTAMP:
-            bound.emplace_back(tinydb::TimestampValue{cell.int_val});
+        case TDB_TYPE_TIMESTAMP:
+            bound.emplace_back(tdb::TimestampValue{cell.int_val});
             break;
-        case TINYDB_TYPE_DATE:
-            bound.emplace_back(tinydb::DateValue{static_cast<int32_t>(cell.int_val)});
+        case TDB_TYPE_DATE:
+            bound.emplace_back(tdb::DateValue{static_cast<int32_t>(cell.int_val)});
             break;
-        case TINYDB_TYPE_JSON: {
+        case TDB_TYPE_JSON: {
             if (cell.str_len > 0 && cell.str_val == nullptr) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "JSON param has NULL str_val with non-zero length");
             }
             std::string j(cell.str_val ? cell.str_val : "", cell.str_len);
-            if (!tinydb::is_valid_json(j)) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+            if (!tdb::is_valid_json(j)) {
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "Invalid JSON parameter value");
             }
-            bound.emplace_back(tinydb::JsonValue{std::move(j)});
+            bound.emplace_back(tdb::JsonValue{std::move(j)});
             break;
         }
-        case TINYDB_TYPE_NUMERIC: {
+        case TDB_TYPE_NUMERIC: {
             if (cell.str_len > 0 && cell.str_val == nullptr) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "NUMERIC param has NULL str_val with non-zero length");
             }
             std::string ns(cell.str_val ? cell.str_val : "", cell.str_len);
-            auto parsed = tinydb::parse_numeric(ns);
+            auto parsed = tdb::parse_numeric(ns);
             if (!parsed.has_value()) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "Invalid NUMERIC parameter value: " + ns);
             }
             bound.emplace_back(*parsed);
             break;
         }
-        case TINYDB_TYPE_UUID: {
+        case TDB_TYPE_UUID: {
             if (cell.str_len > 0 && cell.str_val == nullptr) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "UUID param has NULL str_val with non-zero length");
             }
             std::string us(cell.str_val ? cell.str_val : "", cell.str_len);
-            auto parsed = tinydb::parse_uuid(us);
+            auto parsed = tdb::parse_uuid(us);
             if (!parsed.has_value()) {
-                return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+                return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                           "Invalid UUID parameter value: " + us);
             }
             bound.emplace_back(*parsed);
             break;
         }
         default:
-            return tinydb::make_error(tinydb::ErrorCode::InvalidArgument,
+            return tdb::make_error(tdb::ErrorCode::InvalidArgument,
                                       "Unknown parameter DataType tag");
         }
     }
@@ -384,19 +384,19 @@ tinydb::Result<std::vector<tinydb::Value>> marshal_cells_to_values(const tinydb_
 
 extern "C" {
 
-uint32_t tinydb_abi_version(void)
+uint32_t tdb_abi_version(void)
 {
-    return TINYDB_ABI_VERSION;
+    return TDB_ABI_VERSION;
 }
 
-int32_t tinydb_open(const char* db_path, tinydb_handle_t** out_handle, char** out_err)
+int32_t tdb_open(const char* db_path, tdb_handle_t** out_handle, char** out_err)
 {
-    return tinydb_open_encrypted(db_path, nullptr, out_handle, out_err);
+    return tdb_open_encrypted(db_path, nullptr, out_handle, out_err);
 }
 
-int32_t tinydb_open_encrypted(const char* db_path,
+int32_t tdb_open_encrypted(const char* db_path,
                               const char* encryption_key,
-                              tinydb_handle_t** out_handle,
+                              tdb_handle_t** out_handle,
                               char** out_err)
 {
     try {
@@ -405,67 +405,67 @@ int32_t tinydb_open_encrypted(const char* db_path,
         }
         if (out_handle == nullptr) {
             write_out_err(out_err, "out_handle must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         *out_handle = nullptr;
 
         if (db_path == nullptr || db_path[0] == '\0') {
             write_out_err(out_err, "db_path must not be NULL or empty");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
-        tinydb::Config cfg{};
+        tdb::Config cfg{};
         if (encryption_key != nullptr && encryption_key[0] != '\0') {
             cfg.encryption_key = encryption_key;
         }
 
-        auto db_res = tinydb::Database::open(std::filesystem::path(db_path), std::move(cfg));
+        auto db_res = tdb::Database::open(std::filesystem::path(db_path), std::move(cfg));
         if (!db_res) {
             write_out_err(out_err, db_res.error().message);
             return encode_status_error(db_res.error().code);
         }
 
-        auto handle = std::make_unique<tinydb_handle>();
-        handle->db = std::shared_ptr<tinydb::Database>(std::move(*db_res));
+        auto handle = std::make_unique<tdb_handle>();
+        handle->db = std::shared_ptr<tdb::Database>(std::move(*db_res));
         *out_handle = handle.release();
         return 0;
     } catch (const std::bad_alloc&) {
-        write_out_err(out_err, "Out of memory opening TinyDB database");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        write_out_err(out_err, "Out of memory opening TDB database");
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_open_encrypted");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_open_encrypted");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-tinydb_result_t* tinydb_exec(tinydb_handle_t* handle, const char* sql)
+tdb_result_t* tdb_exec(tdb_handle_t* handle, const char* sql)
 {
     try {
         if (handle == nullptr || handle->db == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "handle must not be NULL");
         }
         if (sql == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "sql must not be NULL");
         }
 
         return marshal_query_result(handle->db->execute(std::string_view(sql)));
     } catch (const std::bad_alloc&) {
-        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                  "Out of memory executing SQL statement");
     } catch (const std::exception& e) {
-        return make_error_result(TINYDB_ERR_IO, e.what());
+        return make_error_result(TDB_ERR_IO, e.what());
     } catch (...) {
-        return make_error_result(TINYDB_ERR_IO,
-                                 "Unknown native exception in tinydb_exec");
+        return make_error_result(TDB_ERR_IO,
+                                 "Unknown native exception in tdb_exec");
     }
 }
 
-int32_t tinydb_checkpoint(tinydb_handle_t* handle, char** out_err)
+int32_t tdb_checkpoint(tdb_handle_t* handle, char** out_err)
 {
     try {
         if (out_err != nullptr) {
@@ -473,7 +473,7 @@ int32_t tinydb_checkpoint(tinydb_handle_t* handle, char** out_err)
         }
         if (handle == nullptr || handle->db == nullptr) {
             write_out_err(out_err, "handle must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         auto res = handle->db->checkpoint();
@@ -484,17 +484,17 @@ int32_t tinydb_checkpoint(tinydb_handle_t* handle, char** out_err)
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory during checkpoint");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_checkpoint");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_checkpoint");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-uint8_t tinydb_in_transaction(tinydb_handle_t* handle)
+uint8_t tdb_in_transaction(tdb_handle_t* handle)
 {
     try {
         if (handle == nullptr || handle->db == nullptr) {
@@ -506,7 +506,7 @@ uint8_t tinydb_in_transaction(tinydb_handle_t* handle)
     }
 }
 
-void tinydb_free_result(tinydb_result_t* result)
+void tdb_free_result(tdb_result_t* result)
 {
     try {
         if (result == nullptr) {
@@ -538,7 +538,7 @@ void tinydb_free_result(tinydb_result_t* result)
     }
 }
 
-void tinydb_free_string(char* str)
+void tdb_free_string(char* str)
 {
     try {
         if (str != nullptr) {
@@ -549,7 +549,7 @@ void tinydb_free_string(char* str)
     }
 }
 
-void tinydb_close(tinydb_handle_t* handle)
+void tdb_close(tdb_handle_t* handle)
 {
     try {
         delete handle;
@@ -558,8 +558,8 @@ void tinydb_close(tinydb_handle_t* handle)
     }
 }
 
-int32_t tinydb_session_open(tinydb_handle_t* handle,
-                            tinydb_session_t** out_session,
+int32_t tdb_session_open(tdb_handle_t* handle,
+                            tdb_session_t** out_session,
                             char** out_err)
 {
     try {
@@ -568,62 +568,62 @@ int32_t tinydb_session_open(tinydb_handle_t* handle,
         }
         if (out_session == nullptr) {
             write_out_err(out_err, "out_session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         *out_session = nullptr;
 
         if (handle == nullptr || handle->db == nullptr) {
             write_out_err(out_err, "handle must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         auto session_obj = handle->db->create_session();
         if (session_obj == nullptr) {
-            write_out_err(out_err, "Failed to create TinyDB session");
-            return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+            write_out_err(out_err, "Failed to create TDB session");
+            return encode_status_error(tdb::ErrorCode::OutOfMemory);
         }
 
-        auto wrapper = std::make_unique<tinydb_session>();
+        auto wrapper = std::make_unique<tdb_session>();
         wrapper->db = handle->db;
         wrapper->session = std::move(session_obj);
         *out_session = wrapper.release();
         return 0;
     } catch (const std::bad_alloc&) {
-        write_out_err(out_err, "Out of memory opening TinyDB session");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        write_out_err(out_err, "Out of memory opening TDB session");
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_open");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_open");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-tinydb_result_t* tinydb_session_exec(tinydb_session_t* session, const char* sql)
+tdb_result_t* tdb_session_exec(tdb_session_t* session, const char* sql)
 {
     try {
         if (session == nullptr || session->session == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "session must not be NULL");
         }
         if (sql == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "sql must not be NULL");
         }
         return marshal_query_result(session->session->execute(std::string_view(sql)));
     } catch (const std::bad_alloc&) {
-        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                  "Out of memory executing SQL statement");
     } catch (const std::exception& e) {
-        return make_error_result(TINYDB_ERR_IO, e.what());
+        return make_error_result(TDB_ERR_IO, e.what());
     } catch (...) {
-        return make_error_result(TINYDB_ERR_IO,
-                                 "Unknown native exception in tinydb_session_exec");
+        return make_error_result(TDB_ERR_IO,
+                                 "Unknown native exception in tdb_session_exec");
     }
 }
 
-uint8_t tinydb_session_in_transaction(tinydb_session_t* session)
+uint8_t tdb_session_in_transaction(tdb_session_t* session)
 {
     try {
         if (session == nullptr || session->session == nullptr) {
@@ -635,7 +635,7 @@ uint8_t tinydb_session_in_transaction(tinydb_session_t* session)
     }
 }
 
-int32_t tinydb_session_prepare(tinydb_session_t* session,
+int32_t tdb_session_prepare(tdb_session_t* session,
                                const char* sql,
                                uint64_t* out_stmt_id,
                                uint32_t* out_param_count,
@@ -653,11 +653,11 @@ int32_t tinydb_session_prepare(tinydb_session_t* session,
         }
         if (session == nullptr || session->session == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         if (sql == nullptr || out_stmt_id == nullptr) {
             write_out_err(out_err, "sql and out_stmt_id must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         auto res = session->session->prepare(std::string_view(sql));
         if (!res) {
@@ -671,60 +671,60 @@ int32_t tinydb_session_prepare(tinydb_session_t* session,
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory preparing SQL statement");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_prepare");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_prepare");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-tinydb_result_t* tinydb_session_exec_prepared(tinydb_session_t* session,
+tdb_result_t* tdb_session_exec_prepared(tdb_session_t* session,
                                               uint64_t stmt_id,
-                                              const tinydb_cell_t* params,
+                                              const tdb_cell_t* params,
                                               size_t num_params)
 {
     try {
         if (session == nullptr || session->session == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "session must not be NULL");
         }
         if (num_params > 0 && params == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "params must not be NULL when num_params > 0");
         }
-        std::vector<tinydb::Value> bound;
+        std::vector<tdb::Value> bound;
         bound.reserve(num_params);
         for (size_t i = 0; i < num_params; ++i) {
-            const tinydb_cell_t& cell = params[i];
+            const tdb_cell_t& cell = params[i];
             switch (cell.type) {
-            case TINYDB_TYPE_NULL:
+            case TDB_TYPE_NULL:
                 bound.emplace_back(std::monostate{});
                 break;
-            case TINYDB_TYPE_INT64:
+            case TDB_TYPE_INT64:
                 bound.emplace_back(cell.int_val);
                 break;
-            case TINYDB_TYPE_DOUBLE:
+            case TDB_TYPE_DOUBLE:
                 bound.emplace_back(cell.double_val);
                 break;
-            case TINYDB_TYPE_VARCHAR:
+            case TDB_TYPE_VARCHAR:
                 if (cell.str_len > 0 && cell.str_val == nullptr) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "VARCHAR param has NULL str_val with non-zero length");
                 }
                 bound.emplace_back(std::string(cell.str_val ? cell.str_val : "", cell.str_len));
                 break;
-            case TINYDB_TYPE_BOOL:
+            case TDB_TYPE_BOOL:
                 bound.emplace_back(cell.bool_val != 0u);
                 break;
-            case TINYDB_TYPE_BLOB: {
+            case TDB_TYPE_BLOB: {
                 if (cell.str_len > 0 && cell.str_val == nullptr) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "BLOB param has NULL str_val with non-zero length");
                 }
-                tinydb::BlobValue b;
+                tdb::BlobValue b;
                 if (cell.str_len > 0) {
                     const auto* raw = reinterpret_cast<const uint8_t*>(cell.str_val);
                     b.data.assign(raw, raw + cell.str_len);
@@ -732,71 +732,71 @@ tinydb_result_t* tinydb_session_exec_prepared(tinydb_session_t* session,
                 bound.emplace_back(std::move(b));
                 break;
             }
-            case TINYDB_TYPE_TIMESTAMP:
-                bound.emplace_back(tinydb::TimestampValue{cell.int_val});
+            case TDB_TYPE_TIMESTAMP:
+                bound.emplace_back(tdb::TimestampValue{cell.int_val});
                 break;
-            case TINYDB_TYPE_DATE:
-                bound.emplace_back(tinydb::DateValue{static_cast<int32_t>(cell.int_val)});
+            case TDB_TYPE_DATE:
+                bound.emplace_back(tdb::DateValue{static_cast<int32_t>(cell.int_val)});
                 break;
-            case TINYDB_TYPE_JSON: {
+            case TDB_TYPE_JSON: {
                 if (cell.str_len > 0 && cell.str_val == nullptr) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "JSON param has NULL str_val with non-zero length");
                 }
                 std::string j(cell.str_val ? cell.str_val : "", cell.str_len);
-                if (!tinydb::is_valid_json(j)) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                if (!tdb::is_valid_json(j)) {
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "Invalid JSON parameter value");
                 }
-                bound.emplace_back(tinydb::JsonValue{std::move(j)});
+                bound.emplace_back(tdb::JsonValue{std::move(j)});
                 break;
             }
-            case TINYDB_TYPE_NUMERIC: {
+            case TDB_TYPE_NUMERIC: {
                 if (cell.str_len > 0 && cell.str_val == nullptr) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "NUMERIC param has NULL str_val with non-zero length");
                 }
                 std::string ns(cell.str_val ? cell.str_val : "", cell.str_len);
-                auto parsed = tinydb::parse_numeric(ns);
+                auto parsed = tdb::parse_numeric(ns);
                 if (!parsed.has_value()) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "Invalid NUMERIC parameter value: " + ns);
                 }
                 bound.emplace_back(*parsed);
                 break;
             }
-            case TINYDB_TYPE_UUID: {
+            case TDB_TYPE_UUID: {
                 if (cell.str_len > 0 && cell.str_val == nullptr) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "UUID param has NULL str_val with non-zero length");
                 }
                 std::string us(cell.str_val ? cell.str_val : "", cell.str_len);
-                auto parsed = tinydb::parse_uuid(us);
+                auto parsed = tdb::parse_uuid(us);
                 if (!parsed.has_value()) {
-                    return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                    return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                              "Invalid UUID parameter value: " + us);
                 }
                 bound.emplace_back(*parsed);
                 break;
             }
             default:
-                return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+                return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                          "Unknown parameter DataType tag");
             }
         }
         return marshal_query_result(session->session->execute_prepared(stmt_id, bound));
     } catch (const std::bad_alloc&) {
-        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY,
+        return make_error_result(TDB_ERR_OUT_OF_MEMORY,
                                  "Out of memory executing prepared statement");
     } catch (const std::exception& e) {
-        return make_error_result(TINYDB_ERR_IO, e.what());
+        return make_error_result(TDB_ERR_IO, e.what());
     } catch (...) {
-        return make_error_result(TINYDB_ERR_IO,
-                                 "Unknown native exception in tinydb_session_exec_prepared");
+        return make_error_result(TDB_ERR_IO,
+                                 "Unknown native exception in tdb_session_exec_prepared");
     }
 }
 
-int32_t tinydb_session_close_prepared(tinydb_session_t* session,
+int32_t tdb_session_close_prepared(tdb_session_t* session,
                                       uint64_t stmt_id,
                                       char** out_err)
 {
@@ -806,7 +806,7 @@ int32_t tinydb_session_close_prepared(tinydb_session_t* session,
         }
         if (session == nullptr || session->session == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         auto res = session->session->close_prepared(stmt_id);
         if (!res) {
@@ -816,16 +816,16 @@ int32_t tinydb_session_close_prepared(tinydb_session_t* session,
         return 0;
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_close_prepared");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_close_prepared");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-int32_t tinydb_cursor_open(tinydb_session_t* session,
+int32_t tdb_cursor_open(tdb_session_t* session,
                            const char* sql,
-                           tinydb_cursor_t** out_cursor,
+                           tdb_cursor_t** out_cursor,
                            char** out_err)
 {
     try {
@@ -834,16 +834,16 @@ int32_t tinydb_cursor_open(tinydb_session_t* session,
         }
         if (out_cursor == nullptr) {
             write_out_err(out_err, "out_cursor must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         *out_cursor = nullptr;
         if (session == nullptr || session->session == nullptr || session->db == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         if (sql == nullptr) {
             write_out_err(out_err, "sql must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         auto opened = session->session->open_cursor(std::string_view(sql), 1000u);
@@ -852,7 +852,7 @@ int32_t tinydb_cursor_open(tinydb_session_t* session,
             return encode_status_error(opened.error().code);
         }
 
-        auto cur = std::make_unique<tinydb_cursor>();
+        auto cur = std::make_unique<tdb_cursor>();
         cur->db = session->db;
         cur->session = session->session.get();
         cur->cursor_id = opened->cursor_id;
@@ -866,21 +866,21 @@ int32_t tinydb_cursor_open(tinydb_session_t* session,
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory opening cursor");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_cursor_open");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_cursor_open");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-int32_t tinydb_cursor_open_prepared(tinydb_session_t* session,
+int32_t tdb_cursor_open_prepared(tdb_session_t* session,
                                     uint64_t stmt_id,
-                                    const tinydb_cell_t* params,
+                                    const tdb_cell_t* params,
                                     size_t num_params,
-                                    tinydb_cursor_t** out_cursor,
+                                    tdb_cursor_t** out_cursor,
                                     char** out_err)
 {
     try {
@@ -889,16 +889,16 @@ int32_t tinydb_cursor_open_prepared(tinydb_session_t* session,
         }
         if (out_cursor == nullptr) {
             write_out_err(out_err, "out_cursor must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         *out_cursor = nullptr;
         if (session == nullptr || session->session == nullptr || session->db == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         if (num_params > 0 && params == nullptr) {
             write_out_err(out_err, "params must not be NULL when num_params > 0");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         auto bound = marshal_cells_to_values(params, num_params);
         if (!bound) {
@@ -910,7 +910,7 @@ int32_t tinydb_cursor_open_prepared(tinydb_session_t* session,
             write_out_err(out_err, opened.error().message);
             return encode_status_error(opened.error().code);
         }
-        auto cur = std::make_unique<tinydb_cursor>();
+        auto cur = std::make_unique<tdb_cursor>();
         cur->db = session->db;
         cur->session = session->session.get();
         cur->cursor_id = opened->cursor_id;
@@ -924,17 +924,17 @@ int32_t tinydb_cursor_open_prepared(tinydb_session_t* session,
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory opening prepared cursor");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_cursor_open_prepared");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_cursor_open_prepared");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-tinydb_result_t* tinydb_cursor_fetch(tinydb_cursor_t* cursor,
+tdb_result_t* tdb_cursor_fetch(tdb_cursor_t* cursor,
                                      uint32_t max_rows,
                                      uint8_t* out_has_more)
 {
@@ -943,11 +943,11 @@ tinydb_result_t* tinydb_cursor_fetch(tinydb_cursor_t* cursor,
             *out_has_more = 0u;
         }
         if (cursor == nullptr || cursor->closed || cursor->session == nullptr) {
-            return make_error_result(TINYDB_ERR_INVALID_ARGUMENT,
+            return make_error_result(TDB_ERR_INVALID_ARGUMENT,
                                      "cursor must not be NULL or closed");
         }
         const uint32_t eff_max = (max_rows == 0u) ? 1000u : max_rows;
-        tinydb::QueryResult qr{};
+        tdb::QueryResult qr{};
         qr.columns = cursor->columns;
         qr.used_index = cursor->used_index;
         qr.elapsed_ms = cursor->open_elapsed_ms;
@@ -991,15 +991,15 @@ tinydb_result_t* tinydb_cursor_fetch(tinydb_cursor_t* cursor,
         }
         return marshal_query_result(qr);
     } catch (const std::bad_alloc&) {
-        return make_error_result(TINYDB_ERR_OUT_OF_MEMORY, "Out of memory fetching cursor batch");
+        return make_error_result(TDB_ERR_OUT_OF_MEMORY, "Out of memory fetching cursor batch");
     } catch (const std::exception& e) {
-        return make_error_result(TINYDB_ERR_IO, e.what());
+        return make_error_result(TDB_ERR_IO, e.what());
     } catch (...) {
-        return make_error_result(TINYDB_ERR_IO, "Unknown native exception in tinydb_cursor_fetch");
+        return make_error_result(TDB_ERR_IO, "Unknown native exception in tdb_cursor_fetch");
     }
 }
 
-void tinydb_cursor_close(tinydb_cursor_t* cursor)
+void tdb_cursor_close(tdb_cursor_t* cursor)
 {
     try {
         if (cursor == nullptr) {
@@ -1015,7 +1015,7 @@ void tinydb_cursor_close(tinydb_cursor_t* cursor)
     }
 }
 
-void tinydb_session_close(tinydb_session_t* session)
+void tdb_session_close(tdb_session_t* session)
 {
     try {
         delete session;
@@ -1069,7 +1069,7 @@ void append_json_string(std::string& out, std::string_view sv)
 
 } // namespace
 
-int32_t tinydb_schema_json(tinydb_handle_t* handle, char** out_json, char** out_err)
+int32_t tdb_schema_json(tdb_handle_t* handle, char** out_json, char** out_err)
 {
     try {
         if (out_err != nullptr) {
@@ -1077,19 +1077,19 @@ int32_t tinydb_schema_json(tinydb_handle_t* handle, char** out_json, char** out_
         }
         if (out_json == nullptr) {
             write_out_err(out_err, "out_json must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         *out_json = nullptr;
         if (handle == nullptr || handle->db == nullptr) {
             write_out_err(out_err, "handle must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         const auto table_names = handle->db->list_tables();
-        std::vector<tinydb::TableInfo> tables;
+        std::vector<tdb::TableInfo> tables;
         tables.reserve(table_names.size());
         for (const auto& name : table_names) {
-            if (tinydb::auth::is_internal_table(name)) {
+            if (tdb::auth::is_internal_table(name)) {
                 continue;
             }
             if (auto info = handle->db->table_schema(name); info.has_value()) {
@@ -1170,23 +1170,23 @@ int32_t tinydb_schema_json(tinydb_handle_t* handle, char** out_json, char** out_
         char* dup = dup_string(json);
         if (dup == nullptr) {
             write_out_err(out_err, "Out of memory allocating schema JSON");
-            return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+            return encode_status_error(tdb::ErrorCode::OutOfMemory);
         }
         *out_json = dup;
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory building schema JSON");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_schema_json");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_schema_json");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-int32_t tinydb_session_upsert_user(tinydb_session_t* session,
+int32_t tdb_session_upsert_user(tdb_session_t* session,
                                    const char* username,
                                    const char* password,
                                    const char* role,
@@ -1199,22 +1199,22 @@ int32_t tinydb_session_upsert_user(tinydb_session_t* session,
         }
         if (session == nullptr || session->db == nullptr || session->session == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         if (username == nullptr || password == nullptr || role == nullptr) {
             write_out_err(out_err, "username, password, and role must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
-        const auto parsed_role = tinydb::auth::parse_user_role(role);
+        const auto parsed_role = tdb::auth::parse_user_role(role);
         if (!parsed_role.has_value()) {
             write_out_err(out_err, "Invalid user role; expected admin, editor, or viewer");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         std::vector<std::string> allowed_tables;
         if (allowed_tables_csv != nullptr && allowed_tables_csv[0] != '\0') {
-            allowed_tables = tinydb::auth::parse_allowed_tables(allowed_tables_csv);
+            allowed_tables = tdb::auth::parse_allowed_tables(allowed_tables_csv);
         }
 
         auto res = session->db->upsert_user(*session->session, username, password, *parsed_role,
@@ -1226,17 +1226,17 @@ int32_t tinydb_session_upsert_user(tinydb_session_t* session,
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory creating database user");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_upsert_user");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_upsert_user");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-int32_t tinydb_session_authenticate(tinydb_session_t* session,
+int32_t tdb_session_authenticate(tdb_session_t* session,
                                     const char* username,
                                     const char* password,
                                     char** out_role,
@@ -1251,11 +1251,11 @@ int32_t tinydb_session_authenticate(tinydb_session_t* session,
         }
         if (session == nullptr || session->db == nullptr || session->session == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         if (username == nullptr || password == nullptr) {
             write_out_err(out_err, "username and password must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         auto res = session->session->authenticate(username, password);
@@ -1266,28 +1266,28 @@ int32_t tinydb_session_authenticate(tinydb_session_t* session,
 
         if (out_role != nullptr) {
             const std::string_view role_sv =
-                tinydb::auth::role_to_string(session->session->principal().role);
+                tdb::auth::role_to_string(session->session->principal().role);
             char* dup = dup_string(role_sv);
             if (dup == nullptr) {
                 write_out_err(out_err, "Out of memory allocating role string");
-                return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+                return encode_status_error(tdb::ErrorCode::OutOfMemory);
             }
             *out_role = dup;
         }
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory authenticating database user");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_authenticate");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_authenticate");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-int32_t tinydb_session_set_parent_principal(tinydb_session_t* session,
+int32_t tdb_session_set_parent_principal(tdb_session_t* session,
                                             const char* username,
                                             const char* role,
                                             char** out_err)
@@ -1298,37 +1298,37 @@ int32_t tinydb_session_set_parent_principal(tinydb_session_t* session,
         }
         if (session == nullptr || session->db == nullptr || session->session == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         if (username == nullptr || username[0] == '\0' || role == nullptr) {
             write_out_err(out_err, "username and role must not be NULL or empty");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
-        tinydb::UserRole parsed_role = tinydb::UserRole::ParentSuperuser;
-        const std::string lower_role = tinydb::auth::to_lower_ascii(role);
+        tdb::UserRole parsed_role = tdb::UserRole::ParentSuperuser;
+        const std::string lower_role = tdb::auth::to_lower_ascii(role);
         if (lower_role == "parent_superuser" || lower_role == "system") {
-            parsed_role = tinydb::UserRole::ParentSuperuser;
-        } else if (auto opt = tinydb::auth::parse_user_role(lower_role); opt.has_value()) {
+            parsed_role = tdb::UserRole::ParentSuperuser;
+        } else if (auto opt = tdb::auth::parse_user_role(lower_role); opt.has_value()) {
             parsed_role = *opt;
         } else {
             write_out_err(out_err, "Invalid parent role");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         session->session->set_principal(
-            tinydb::AuthPrincipal{std::string(username), parsed_role, {}, true});
+            tdb::AuthPrincipal{std::string(username), parsed_role, {}, true});
         return 0;
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_set_parent_principal");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_set_parent_principal");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 
-int32_t tinydb_session_list_users_json(tinydb_session_t* session,
+int32_t tdb_session_list_users_json(tdb_session_t* session,
                                        char** out_json,
                                        char** out_err)
 {
@@ -1338,12 +1338,12 @@ int32_t tinydb_session_list_users_json(tinydb_session_t* session,
         }
         if (out_json == nullptr) {
             write_out_err(out_err, "out_json must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
         *out_json = nullptr;
         if (session == nullptr || session->db == nullptr || session->session == nullptr) {
             write_out_err(out_err, "session must not be NULL");
-            return encode_status_error(tinydb::ErrorCode::InvalidArgument);
+            return encode_status_error(tdb::ErrorCode::InvalidArgument);
         }
 
         auto res = session->db->list_users(*session->session);
@@ -1361,7 +1361,7 @@ int32_t tinydb_session_list_users_json(tinydb_session_t* session,
             json += "{\"username\":";
             append_json_string(json, u.username);
             json += ",\"role\":";
-            append_json_string(json, tinydb::auth::role_to_string(u.role));
+            append_json_string(json, tdb::auth::role_to_string(u.role));
             json += ",\"allowedTables\":[";
             for (std::size_t j = 0; j < u.allowed_tables.size(); ++j) {
                 if (j > 0) {
@@ -1376,19 +1376,19 @@ int32_t tinydb_session_list_users_json(tinydb_session_t* session,
         char* dup = dup_string(json);
         if (dup == nullptr) {
             write_out_err(out_err, "Out of memory allocating users JSON");
-            return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+            return encode_status_error(tdb::ErrorCode::OutOfMemory);
         }
         *out_json = dup;
         return 0;
     } catch (const std::bad_alloc&) {
         write_out_err(out_err, "Out of memory listing database users");
-        return encode_status_error(tinydb::ErrorCode::OutOfMemory);
+        return encode_status_error(tdb::ErrorCode::OutOfMemory);
     } catch (const std::exception& e) {
         write_out_err(out_err, e.what());
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        return encode_status_error(tdb::ErrorCode::IOError);
     } catch (...) {
-        write_out_err(out_err, "Unknown native exception in tinydb_session_list_users_json");
-        return encode_status_error(tinydb::ErrorCode::IOError);
+        write_out_err(out_err, "Unknown native exception in tdb_session_list_users_json");
+        return encode_status_error(tdb::ErrorCode::IOError);
     }
 }
 

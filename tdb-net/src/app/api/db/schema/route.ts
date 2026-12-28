@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildSchemaInfoFrame } from "@/lib/tinydb-wire";
+import { buildSchemaInfoFrame } from "@/lib/tdb-wire";
 import { sendOnSession } from "@/lib/session-pool";
 
 export const runtime = "nodejs";

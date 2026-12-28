@@ -9,8 +9,8 @@ import {
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  const sessionId = req.headers.get("x-tinydb-session")?.trim();
-  const isHosted = process.env.TINYDB_HOSTED === "true";
+  const sessionId = req.headers.get("x-tdb-session")?.trim();
+  const isHosted = process.env.TDB_HOSTED === "true";
 
   if (isHosted) {
     const googleUser = await verifyGoogleSessionFromRequest(req);

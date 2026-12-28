@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import fs from "node:fs/promises";
-import { buildPingFrame } from "@/lib/tinydb-wire";
+import { buildPingFrame } from "@/lib/tdb-wire";
 import { ensureCloudAccountMasterAuth } from "@/lib/device-auth";
 import { getUserLocalDbDir } from "@/lib/cloud-storage";
 import {

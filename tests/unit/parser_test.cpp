@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
-#include "tinydb/query/parser.hpp"
+#include "tdb/query/parser.hpp"
 
-using namespace tinydb;
-using namespace tinydb::query;
+using namespace tdb;
+using namespace tdb::query;
 
 TEST(Parser, CreateTableAndIndex)
 {

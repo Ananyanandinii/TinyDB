@@ -14,7 +14,7 @@ import {
   WIRE_VERSION,
   WireProtocolError,
   type WireResponse,
-} from "./tinydb-wire";
+} from "./tdb-wire";
 import { verifyGoogleSessionFromRequest } from "./firebase-admin";
 
 export class SessionAuthError extends Error {
@@ -76,32 +76,32 @@ function getPool(): Map<string, PooledSession> {
 }
 
 export function resolveServerTarget(req: Request, bodyOverride?: { host?: string; port?: number | string }): ServerTarget {
-  // In hosted mode, always lock to the built-in TinyDB server to prevent
+  // In hosted mode, always lock to the built-in TDB server to prevent
   // host/port header spoofing, tenant-isolation bypass, and SSRF.
-  if (process.env.TINYDB_HOSTED === "true") {
-    const builtInHost = process.env.TINYDB_HOST || "127.0.0.1";
-    const builtInPort = Number(process.env.TINYDB_PORT || 9090);
+  if (process.env.TDB_HOSTED === "true") {
+    const builtInHost = process.env.TDB_HOST || "127.0.0.1";
+    const builtInPort = Number(process.env.TDB_PORT || 9090);
     return { host: builtInHost, port: builtInPort };
   }
 
-  const headerHost = req.headers.get("x-tinydb-host")?.trim();
-  const headerPort = req.headers.get("x-tinydb-port")?.trim();
+  const headerHost = req.headers.get("x-tdb-host")?.trim();
+  const headerPort = req.headers.get("x-tdb-port")?.trim();
 
-  const rawHost = bodyOverride?.host?.trim() || headerHost || process.env.TINYDB_HOST || "127.0.0.1";
-  const rawPort = bodyOverride?.port ?? headerPort ?? process.env.TINYDB_PORT ?? 9090;
+  const rawHost = bodyOverride?.host?.trim() || headerHost || process.env.TDB_HOST || "127.0.0.1";
+  const rawPort = bodyOverride?.port ?? headerPort ?? process.env.TDB_PORT ?? 9090;
   const parsedPort = Number(rawPort);
 
   if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
-    throw new Error(`Invalid TinyDB port: ${String(rawPort)}`);
+    throw new Error(`Invalid TDB port: ${String(rawPort)}`);
   }
   return { host: rawHost, port: parsedPort };
 }
 
 export function openTcpSocket(target: ServerTarget, timeoutMs = CONNECT_TIMEOUT_MS): Promise<net.Socket> {
   return new Promise((resolve, reject) => {
-    const useTls = process.env.TINYDB_TLS === "true";
-    const caPath = process.env.TINYDB_TLS_CA?.trim();
-    const rejectUnauthorized = process.env.TINYDB_TLS_REJECT_UNAUTHORIZED !== "false";
+    const useTls = process.env.TDB_TLS === "true";
+    const caPath = process.env.TDB_TLS_CA?.trim();
+    const rejectUnauthorized = process.env.TDB_TLS_REJECT_UNAUTHORIZED !== "false";
 
     const onConnect = () => {
       clearTimeout(timer);
@@ -115,7 +115,7 @@ export function openTcpSocket(target: ServerTarget, timeoutMs = CONNECT_TIMEOUT_
         try {
           ca = fs.readFileSync(caPath);
         } catch (err) {
-          reject(new Error(`Failed to read TINYDB_TLS_CA file '${caPath}': ${(err as Error).message}`));
+          reject(new Error(`Failed to read TDB_TLS_CA file '${caPath}': ${(err as Error).message}`));
           return;
         }
       }
@@ -141,7 +141,7 @@ export function openTcpSocket(target: ServerTarget, timeoutMs = CONNECT_TIMEOUT_
     socket.once("error", (err) => {
       clearTimeout(timer);
       socket.destroy();
-      reject(new Error(`Unable to reach TinyDB server at ${target.host}:${target.port}: ${err.message}`));
+      reject(new Error(`Unable to reach TDB server at ${target.host}:${target.port}: ${err.message}`));
     });
   });
 }
@@ -180,11 +180,11 @@ export function sendRawFrameOnSocket(
     const timer = setTimeout(() => {
       // Destroy timed-out socket so late response bytes cannot desync subsequent frames.
       socket.destroy();
-      fail(new Error(`TinyDB server response timed out after ${timeoutMs}ms`));
+      fail(new Error(`TDB server response timed out after ${timeoutMs}ms`));
     }, timeoutMs);
 
     const onError = (err: Error) => fail(new Error(`Socket error: ${err.message}`));
-    const onClose = () => fail(new Error("Connection closed by TinyDB server before response completed"));
+    const onClose = () => fail(new Error("Connection closed by TDB server before response completed"));
 
     const onData = (chunk: Buffer) => {
       chunks.push(chunk);
@@ -345,9 +345,9 @@ export async function sendOnSession(
   req: Request,
   frame: Buffer
 ): Promise<{ response: WireResponse; wireBytes: number; session: PooledSession }> {
-  const sessionId = req.headers.get("x-tinydb-session")?.trim();
+  const sessionId = req.headers.get("x-tdb-session")?.trim();
   const target = resolveServerTarget(req);
-  const isHosted = process.env.TINYDB_HOSTED === "true";
+  const isHosted = process.env.TDB_HOSTED === "true";
 
   let verifiedUid: string | undefined;
   if (isHosted) {
@@ -373,7 +373,7 @@ export async function sendOnSession(
       socket,
       host: target.host,
       port: target.port,
-      user: req.headers.get("x-tinydb-user")?.trim() || "tdb",
+      user: req.headers.get("x-tdb-user")?.trim() || "tdb",
       role: "parent_superuser",
       uid: verifiedUid,
       activeDb: "",

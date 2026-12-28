@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, Database, KeyRound, Settings, Users } from "lucide-react";
-import { TinyDBLogo } from "./TinyDBLogo";
+import { TdbLogo } from "./TdbLogo";
 import { UserMenu } from "./UserMenu";
 import {
   buildApiHeaders,
@@ -143,9 +143,9 @@ export function SettingsShell({ title, description, children }: SettingsShellPro
         await fetch("/api/auth/logout", {
           method: "POST",
           headers: {
-            "x-tinydb-session": session.sessionId,
-            "x-tinydb-host": session.host,
-            "x-tinydb-port": String(session.port),
+            "x-tdb-session": session.sessionId,
+            "x-tdb-host": session.host,
+            "x-tdb-port": String(session.port),
           },
         });
       } catch {
@@ -173,7 +173,7 @@ export function SettingsShell({ title, description, children }: SettingsShellPro
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <Link href="/dashboard" className="flex items-center gap-2 no-underline" style={{ color: "var(--text-primary)" }}>
-            <TinyDBLogo size={18} />
+            <TdbLogo size={18} />
             <span className="text-[12.5px] font-semibold tracking-tight">Tdb Net</span>
           </Link>
           <span style={{ color: "var(--border)" }}>/</span>
@@ -246,7 +246,7 @@ export function SettingsShell({ title, description, children }: SettingsShellPro
               <div className="tdb-panel space-y-3 p-6 text-center">
                 <div className="text-[13.5px] font-semibold">Sign in required</div>
                 <p className="m-0 text-[12px]" style={{ color: "var(--text-secondary)" }}>
-                  Please log in to manage your TinyDB users, databases, and preferences.
+                  Please log in to manage your TDB users, databases, and preferences.
                 </p>
                 <div className="pt-1">
                   <Link

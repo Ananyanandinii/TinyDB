@@ -1,4 +1,4 @@
-#include "tinydb/cli/pg_proxy.hpp"
+#include "tdb/cli/pg_proxy.hpp"
 
 #include <algorithm>
 #include <array>
@@ -16,7 +16,7 @@
 #include <unistd.h>
 #endif
 
-namespace tinydb::cli {
+namespace tdb::cli {
 
 namespace {
 
@@ -242,7 +242,7 @@ bool handle_local_probe(int fd, const std::string& sql, const std::string& db_na
         if (emit_row_desc) {
             send_row_description(fd, {"version"}, {"VARCHAR"});
         }
-        send_data_row(fd, {RemoteCell{"VARCHAR", false, "PostgreSQL 15.0 (TinyDB)"}});
+        send_data_row(fd, {RemoteCell{"VARCHAR", false, "PostgreSQL 15.0 (TDB)"}});
         send_command_complete(fd, "SELECT 1");
         return true;
     }
@@ -265,7 +265,7 @@ bool handle_local_probe(int fd, const std::string& sql, const std::string& db_na
     if (upper.rfind("SHOW ", 0) == 0) {
         const std::string param = upper.substr(5);
         std::string val = "";
-        if (param == "SERVER_VERSION") { val = "15.0 (TinyDB)"; }
+        if (param == "SERVER_VERSION") { val = "15.0 (TDB)"; }
         else if (param == "SERVER_VERSION_NUM") { val = "150000"; }
         else if (param == "TRANSACTION_ISOLATION" || param == "TRANSACTION ISOLATION LEVEL") { val = "serializable"; }
         else if (param == "STANDARD_CONFORMING_STRINGS") { val = "on"; }
@@ -465,7 +465,7 @@ void PgProxy::handle_client(int client_fd)
     {
         std::vector<uint8_t> auth_ok{0, 0, 0, 0};
         (void)send_msg(client_fd, 'R', auth_ok);
-        send_param_status(client_fd, "server_version", "15.0 (TinyDB)");
+        send_param_status(client_fd, "server_version", "15.0 (TDB)");
         send_param_status(client_fd, "client_encoding", "UTF8");
         send_param_status(client_fd, "standard_conforming_strings", "on");
         send_param_status(client_fd, "DateStyle", "ISO, MDY");
@@ -649,4 +649,4 @@ void PgProxy::handle_client(int client_fd)
 #endif
 }
 
-} // namespace tinydb::cli
+} // namespace tdb::cli

@@ -1,13 +1,13 @@
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cstring>
 #include <vector>
 
-#include "tinydb/common/serializer.hpp"
+#include "tdb/common/serializer.hpp"
 
-namespace tinydb::storage {
+namespace tdb::storage {
 
 namespace {
 
@@ -646,4 +646,4 @@ Result<std::span<const std::byte>> ConstSlottedPage::get_tuple(SlotID slot_id) c
     return std::span<const std::byte>(data_.data() + offset, len);
 }
 
-} // namespace tinydb::storage
+} // namespace tdb::storage

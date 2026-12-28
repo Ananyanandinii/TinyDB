@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildPingFrame } from "@/lib/tinydb-wire";
+import { buildPingFrame } from "@/lib/tdb-wire";
 import { resolveServerTarget, runOneShot } from "@/lib/session-pool";
 
 export const runtime = "nodejs";
@@ -39,7 +39,7 @@ export async function GET(req: Request) {
         ok: false,
         status: "OFFLINE",
         elapsedMs,
-        error: err instanceof Error ? err.message : "Unable to connect to TinyDB server",
+        error: err instanceof Error ? err.message : "Unable to connect to TDB server",
       },
       { status: 503 }
     );

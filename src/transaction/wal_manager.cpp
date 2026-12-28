@@ -1,12 +1,12 @@
-#include "tinydb/transaction/wal_manager.hpp"
+#include "tdb/transaction/wal_manager.hpp"
 
 #include <chrono>
 #include <cstring>
 #include <thread>
 
-#include "tinydb/common/serializer.hpp"
+#include "tdb/common/serializer.hpp"
 
-namespace tinydb::transaction {
+namespace tdb::transaction {
 
 namespace {
 
@@ -242,4 +242,4 @@ void WALManager::set_next_lsn(LSN lsn) noexcept
     }
 }
 
-} // namespace tinydb::transaction
+} // namespace tdb::transaction

@@ -486,7 +486,7 @@ export default function ManageDatabasesPage() {
   return (
     <SettingsShell
       title="Manage Databases"
-      description="Create, upload, open, download, or delete TinyDB databases synced to your workspace."
+      description="Create, upload, open, download, or delete TDB databases synced to your workspace."
     >
       {({ session, onSessionChange }) => (
         <ManageDatabasesContent session={session} onSessionChange={onSessionChange} />

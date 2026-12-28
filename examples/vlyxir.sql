@@ -1,7 +1,7 @@
--- Vlyxir Platform Sample Database & Queries for TinyDB
--- Adapted from the PostgreSQL/Supabase schema to TinyDB-supported types & SQL.
+-- Vlyxir Platform Sample Database & Queries for TDB
+-- Adapted from the PostgreSQL/Supabase schema to TDB-supported types & SQL.
 -- Run with:
---   ./build/release/tinydb --db vlyxir.db < examples/vlyxir.sql
+--   ./build/release/tdb --db vlyxir.db < examples/vlyxir.sql
 
 -- ============================================================================
 -- 1. Schema (DDL) & Indexes

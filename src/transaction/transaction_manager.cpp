@@ -1,4 +1,4 @@
-#include "tinydb/transaction/transaction_manager.hpp"
+#include "tdb/transaction/transaction_manager.hpp"
 
 #include <algorithm>
 #include <array>
@@ -6,10 +6,10 @@
 #include <queue>
 #include <utility>
 
-#include "tinydb/index/bplus_tree.hpp"
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/index/bplus_tree.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-namespace tinydb::transaction {
+namespace tdb::transaction {
 
 namespace {
 
@@ -1168,4 +1168,4 @@ bool TransactionManager::has_pending_transactions() const
     return !active_txns_.empty() || !prepared_txns_.empty();
 }
 
-} // namespace tinydb::transaction
+} // namespace tdb::transaction

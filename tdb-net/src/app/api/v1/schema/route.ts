@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isPatScopeAllowed, verifyPatFromRequest } from "@/lib/pat-auth";
-import { buildSchemaInfoFrame } from "@/lib/tinydb-wire";
+import { buildSchemaInfoFrame } from "@/lib/tdb-wire";
 import {
   getOrOpenV1Session,
   sendOnV1Session,

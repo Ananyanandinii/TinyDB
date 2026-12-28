@@ -9,9 +9,9 @@
 #include <thread>
 #include <vector>
 
-#include "tinydb/database.hpp"
+#include "tdb/database.hpp"
 
-using namespace tinydb;
+using namespace tdb;
 
 namespace {
 
@@ -37,7 +37,7 @@ BenchMetrics compute_metrics(std::string name, std::vector<double>& latencies_us
 
 void print_metrics(const std::vector<BenchMetrics>& results)
 {
-    std::cout << "\nTinyDB Benchmark Results\n"
+    std::cout << "\nTDB Benchmark Results\n"
               << "--------------------------------------------------------------------------------\n"
               << std::left << std::setw(32) << "Workload" << std::right << std::setw(10) << "Ops"
               << std::setw(14) << "Throughput" << std::setw(12) << "p50 (µs)" << std::setw(12)
@@ -62,7 +62,7 @@ int main()
     constexpr std::size_t kRangeScanCount = 1000;
     constexpr std::size_t kUpdateCount = 2000;
 
-    const auto db_path = std::filesystem::temp_directory_path() / "tinydb_benchmark.db";
+    const auto db_path = std::filesystem::temp_directory_path() / "tdb_benchmark.db";
     std::filesystem::remove(db_path);
     std::filesystem::remove(std::filesystem::path(db_path.string() + ".wal"));
 

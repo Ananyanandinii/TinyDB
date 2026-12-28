@@ -1,21 +1,21 @@
-# TinyDB Architecture
+# TDB Architecture
 
-TinyDB is an embedded, ACID-compliant, SQLite-style relational database engine written in C++23 with zero external runtime dependencies.
+TDB is an embedded, ACID-compliant, SQLite-style relational database engine written in C++23 with zero external runtime dependencies.
 
 ## 1. Layered Architecture
 
-TinyDB enforces a strict acyclic layering across its modules:
+TDB enforces a strict acyclic layering across its modules:
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
 │                 CLI REPL / Embedded API                  │
-│          main.cpp  •  tinydb::Database                   │
+│          main.cpp  •  tdb::Database                   │
 ├──────────────────────────────────────────────────────────┤
 │           Query Compilation & Volcano Executor           │
 │     Lexer  •  Parser / AST  •  Catalog  •  Executors     │
 ├────────────────────────────┬─────────────────────────────┤
 │     Disk-Backed B+ Tree    │   WAL & ACID Transactions   │
-│      tinydb::index         │     tinydb::transaction     │
+│      tdb::index         │     tdb::transaction     │
 ├────────────────────────────┴─────────────────────────────┤
 │               Storage Engine & Buffer Pool               │
 │     DiskManager  •  SlottedPage  •  BufferPool (Clock)   │
@@ -25,13 +25,13 @@ TinyDB enforces a strict acyclic layering across its modules:
 └──────────────────────────────────────────────────────────┘
 ```
 
-All error paths propagate explicitly via `tinydb::Result<T>` (`std::expected<T, Error>`) with typed `ErrorCode` values (`IOError`, `CorruptPage`, `OutOfMemory`, `KeyNotFound`, `DuplicateKey`, `SyntaxError`, `SemanticError`, `ConstraintViolation`, `TxAborted`, `InvalidArgument`).
+All error paths propagate explicitly via `tdb::Result<T>` (`std::expected<T, Error>`) with typed `ErrorCode` values (`IOError`, `CorruptPage`, `OutOfMemory`, `KeyNotFound`, `DuplicateKey`, `SyntaxError`, `SemanticError`, `ConstraintViolation`, `TxAborted`, `InvalidArgument`).
 
 ---
 
 ## 2. On-Disk File & Page Layouts
 
-A TinyDB database consists of two files:
+A TDB database consists of two files:
 - `<name>.db` — fixed-size **4096-byte** pages (`PAGE_SIZE = 4096`).
 - `<name>.db.wal` — sequential Write-Ahead Log containing CRC32-verified binary log records.
 

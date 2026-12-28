@@ -1,10 +1,10 @@
-#include "tinydb/query/parser.hpp"
+#include "tdb/query/parser.hpp"
 
 #include <charconv>
 #include <cstdlib>
 #include <string>
 
-namespace tinydb::query {
+namespace tdb::query {
 
 Result<std::vector<Statement>> Parser::parse_sql(std::string_view sql)
 {
@@ -1877,4 +1877,4 @@ Result<ExprPtr> Parser::parse_primary()
     }
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query

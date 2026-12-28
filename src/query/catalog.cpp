@@ -1,6 +1,6 @@
-#include "tinydb/query/catalog.hpp"
+#include "tdb/query/catalog.hpp"
 
-#include "tinydb/common/auth.hpp"
+#include "tdb/common/auth.hpp"
 
 #include <algorithm>
 #include <array>
@@ -8,10 +8,10 @@
 #include <cstring>
 #include <unordered_set>
 
-#include "tinydb/common/serializer.hpp"
-#include "tinydb/storage/slotted_page.hpp"
+#include "tdb/common/serializer.hpp"
+#include "tdb/storage/slotted_page.hpp"
 
-namespace tinydb::query {
+namespace tdb::query {
 
 std::string to_lower_ascii(std::string_view text)
 {
@@ -703,10 +703,10 @@ Result<void> Catalog::reload()
         return make_error(ErrorCode::CorruptPage, "Failed reading catalog header");
     }
     if (*magic != DB_MAGIC) {
-        return make_error(ErrorCode::CorruptPage, "Invalid TinyDB file header magic");
+        return make_error(ErrorCode::CorruptPage, "Invalid TDB file header magic");
     }
     if (*version != DB_FORMAT_VERSION_V1 && *version != DB_FORMAT_VERSION) {
-        return make_error(ErrorCode::CorruptPage, "Unsupported TinyDB file format version");
+        return make_error(ErrorCode::CorruptPage, "Unsupported TDB file format version");
     }
 
     constexpr uint32_t kMaxCatalogBytes = 64U * 1024U * 1024U;
@@ -1269,4 +1269,4 @@ std::vector<TriggerInfo> Catalog::triggers_for(std::string_view table_name, Trig
     return out;
 }
 
-} // namespace tinydb::query
+} // namespace tdb::query
