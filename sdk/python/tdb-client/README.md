@@ -1,10 +1,11 @@
 # tdb-client
 
-Zero-dependency, pure-Python **PEP 249 (DB-API 2.0)** client for connecting to remote **TDB** databases hosted on **Tdb Net** (`https://tdb-studio.web.app`) over HTTPS.
+Zero-dependency, pure-Python **PEP 249 (DB-API 2.0)** client for connecting to **local TDB `.db` files** (in-process via the native C ABI v5 library) and **remote TDB databases** hosted on **Tdb Net** (`https://tdb-studio.web.app`) over HTTPS.
 
 ## Features
 
-- **Zero runtime dependencies** — uses only the Python standard library (`urllib`, `json`, `decimal`, `datetime`, `uuid`).
+- **Zero runtime dependencies** — uses only the Python standard library (`ctypes`, `urllib`, `json`, `decimal`, `datetime`, `uuid`).
+- **Local & remote modes** — open `.db` files directly on disk (`tdb_client.open_local("vlyxir.db")` or `tdb_client.connect("vlyxir.db")`) or connect over HTTPS with a PAT (`tdb_client.connect("https://tdb-studio.web.app", db="app.db")`).
 - **PEP 249 (DB-API 2.0) compliant** — `apilevel = "2.0"`, `threadsafety = 1`, `paramstyle = "qmark"`.
 - **Full 11-type fidelity** — automatic encoding and decoding for `NULL`, `INT64`, `DOUBLE`, `VARCHAR`, `BOOL`, `BLOB`, `TIMESTAMP`, `DATE`, `JSON`, `NUMERIC`, and `UUID`.
 - **Parameterized queries & batches** — safe `?` placeholders via `execute()` and `executemany()`.
@@ -33,6 +34,33 @@ When `token` is omitted from `tdb_client.connect(...)`, the client checks source
 If no token is found, `connect()` raises `tdb_client.OperationalError`.
 
 ## Quickstart
+
+### Local `.db` Files (No Server or Token Required)
+
+Open a local `.db` file directly in-process via the installed TDB native shared library (`libtdb.dylib` / `libtdb.so` / `tdb.dll`):
+
+```python
+import tdb_client
+
+# Either shorthand works:
+with tdb_client.open_local("vlyxir.db") as conn:
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, name FROM users WHERE id = ?", (1,))
+        print(cur.fetchall())
+
+# Or via connect():
+with tdb_client.connect("vlyxir.db") as conn:
+    print(conn.schema())
+```
+
+Supported local entry points and options:
+- `tdb_client.open_local(path, *, encryption_key=None, lib_path=None, user=None, password=None)`
+- `tdb_client.connect("vlyxir.db")`, `tdb_client.connect(path="vlyxir.db")`, `tdb_client.connect(db="vlyxir.db")`, `tdb_client.connect(Path("vlyxir.db"))`, or `tdb_client.connect("file:///abs/path/vlyxir.db")`
+- Native library discovery checks: explicit `lib_path=`, `TDB_LIB_PATH`, sibling `../lib` of the `tdb` CLI binary on `PATH`, package directory, repo `dist/lib` / `build*` directories, standard system prefixes (`~/.local/lib`, `/usr/local/lib`, `/opt/homebrew/lib`, `/usr/lib`), and `ctypes.util.find_library`.
+
+> **Note:** Opening local files does **not** require `tdb-net`, Google Cloud, or a Personal Access Token, and requires no cloud redeploy.
+
+### Remote Databases (HTTPS + PAT)
 
 ```python
 import tdb_client

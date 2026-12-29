@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tdb-client"
-version = "1.0.1"
-description = "Zero-dependency PEP 249 (DB-API 2.0) Python client for remote TDB databases."
+version = "1.1.0"
+description = "Zero-dependency PEP 249 (DB-API 2.0) Python client for local and remote TDB databases."
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = []
