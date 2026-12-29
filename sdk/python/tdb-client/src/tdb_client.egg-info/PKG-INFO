@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: tdb-client
-Version: 1.0.0
+Version: 1.0.1
 Summary: Zero-dependency PEP 249 (DB-API 2.0) Python client for remote TDB databases.
 Author: Vlyxir
 License-Expression: MIT
@@ -12,6 +12,7 @@ Classifier: Development Status :: 5 - Production/Stable
 Classifier: Intended Audience :: Developers
 Classifier: Operating System :: OS Independent
 Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.9
 Classifier: Programming Language :: Python :: 3.10
 Classifier: Programming Language :: Python :: 3.11
 Classifier: Programming Language :: Python :: 3.12
@@ -19,7 +20,7 @@ Classifier: Programming Language :: Python :: 3.13
 Classifier: Topic :: Database
 Classifier: Topic :: Database :: Front-Ends
 Classifier: Topic :: Software Development :: Libraries :: Python Modules
-Requires-Python: >=3.10
+Requires-Python: >=3.9
 Description-Content-Type: text/markdown
 License-File: LICENSE
 Dynamic: license-file
@@ -39,7 +40,7 @@ Zero-dependency, pure-Python **PEP 249 (DB-API 2.0)** client for connecting to r
 
 ## Requirements
 
-- Python **3.10+**
+- Python **3.9+**
 - A Personal Access Token (`tdb_pat_...`) generated from **Tdb Net → Settings → Tokens** (or via `tdb login`).
 
 ## Installation

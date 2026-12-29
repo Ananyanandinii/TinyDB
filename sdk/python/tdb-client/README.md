@@ -13,7 +13,7 @@ Zero-dependency, pure-Python **PEP 249 (DB-API 2.0)** client for connecting to r
 
 ## Requirements
 
-- Python **3.10+**
+- Python **3.9+**
 - A Personal Access Token (`tdb_pat_...`) generated from **Tdb Net → Settings → Tokens** (or via `tdb login`).
 
 ## Installation
