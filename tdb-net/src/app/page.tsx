@@ -228,6 +228,13 @@ export default function LandingPage() {
               >
                 Benchmarks
               </a>
+              <Link
+                href="/visuals"
+                className="rounded-[6px] px-2.5 py-1 text-[12px] font-medium no-underline transition-colors duration-150 hover:bg-white/5"
+                style={{ color: "var(--landing-cobalt)" }}
+              >
+                3D Visuals
+              </Link>
             </nav>
 
             <div className="flex items-center gap-2">
