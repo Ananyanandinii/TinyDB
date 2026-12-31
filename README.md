@@ -208,3 +208,8 @@ examples/       quickstart.cpp, sample.sql
 Dockerfile      Combined C++23 + jlink Java 25 JRE + Next.js 15 studio image
 Dockerfile.server  Headless server-only image
 ```
+
+## Built By
+Team Name: Team NULL
+- [`Daksh Singh`](https://github.com/DakshSingh-GitHub)
+- [`Ananyanandinii KT`](https://github.com/Ananyanandinii)
